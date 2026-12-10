@@ -4,6 +4,7 @@ import {
   HabitCriterionDefinition,
   HabitLevel,
   MasteryLevel,
+  Pronouns,
   StudentProfile,
 } from '../types/chemistry';
 
@@ -16,9 +17,9 @@ export const GRADE_LEVELS: { id: GradeLevel; label: string; track: string }[] = 
 ];
 
 export function inferGradeLevel(period: string): GradeLevel {
-  const trimmed = period.trim();
-  if (/^12\b/.test(trimmed) || trimmed.startsWith('12')) return '12';
-  if (/^11\b/.test(trimmed) || trimmed.startsWith('11')) return '11';
+  const trimmed = period.trim().toUpperCase();
+  if (/^(12|XII)\b/.test(trimmed) || trimmed.startsWith('12')) return '12';
+  if (/^(11|XI)\b/.test(trimmed) || trimmed.startsWith('11')) return '11';
   return '10';
 }
 
@@ -59,6 +60,12 @@ export const DEFAULT_UNITS_BY_GRADE: Record<GradeLevel, ChemistryUnit[]> = {
       symbol: 'Sm',
       name: 'States of Matter',
       focusArea: 'Solids, liquids, gases, kinetic particle theory, and diffusion',
+      levelDescriptors: {
+        1: 'Building initial familiarity with particle spacing, movement, and phase-change terms.',
+        2: 'Describing particle behavior and heating curves with structured prompts and diagrams.',
+        3: 'Explaining changes of state, gas pressure, and diffusion clearly using kinetic particle theory.',
+        4: 'Connecting particle motion, molecular mass, and temperature across unfamiliar diffusion scenarios.',
+      },
     },
     {
       id: 'g10-ae',
@@ -67,6 +74,12 @@ export const DEFAULT_UNITS_BY_GRADE: Record<GradeLevel, ChemistryUnit[]> = {
       symbol: 'Ae',
       name: 'Atoms, Elements, and Compounds',
       focusArea: 'Atomic structure, isotopes, and ionic, covalent, and metallic bonding',
+      levelDescriptors: {
+        1: 'Practicing subatomic particle counts, shell diagrams, and distinguishing elements from compounds.',
+        2: 'Drawing dot-and-cross diagrams and identifying bond types reliably with guided review.',
+        3: 'Explaining isotopes, electron configurations, and how bonding determines melting point and conductivity.',
+        4: 'Predicting unfamiliar material properties and giant structures smoothly from atomic and bonding models.',
+      },
     },
     {
       id: 'g10-en',
@@ -75,6 +88,12 @@ export const DEFAULT_UNITS_BY_GRADE: Record<GradeLevel, ChemistryUnit[]> = {
       symbol: 'En',
       name: 'Chemistry of The Environment',
       focusArea: 'Water treatment, air composition, pollutants, and climate chemistry',
+      levelDescriptors: {
+        1: 'Learning core air gases, water tests, and common environmental pollutants.',
+        2: 'Identifying pollutant sources and water purification steps with structured class scaffolds.',
+        3: 'Explaining greenhouse effects, catalytic converters, and treatment processes using chemical reasoning.',
+        4: 'Evaluating real-world environmental solutions and balanced trade-offs with strong chemical accuracy.',
+      },
     },
     {
       id: 'g10-ed',
@@ -83,6 +102,12 @@ export const DEFAULT_UNITS_BY_GRADE: Record<GradeLevel, ChemistryUnit[]> = {
       symbol: 'Ed',
       name: 'Experimental Design',
       focusArea: 'Apparatus, measurement, separation techniques, and testing purity',
+      levelDescriptors: {
+        1: 'Becoming familiar with lab glassware, measuring tools, and basic separation steps.',
+        2: 'Selecting appropriate separation methods and recording clean measurements with guidance.',
+        3: 'Designing reliable separations, interpreting Rf values, and testing purity independently.',
+        4: 'Critiquing experimental accuracy, identifying sources of error, and refining lab procedures proactively.',
+      },
     },
   ],
   '11': [
@@ -93,6 +118,12 @@ export const DEFAULT_UNITS_BY_GRADE: Record<GradeLevel, ChemistryUnit[]> = {
       symbol: 'St',
       name: 'Stoichiometry',
       focusArea: 'Formulae, balanced equations, relative masses, and mole calculations',
+      levelDescriptors: {
+        1: 'Building foundational fluency with chemical formulae, balancing equations, and relative mass.',
+        2: 'Solving standard mole-to-mass and concentration problems with step-by-step scaffolding.',
+        3: 'Completing multi-step mole, gas volume, limiting reactant, and percentage yield setups independently.',
+        4: 'Tackling unfamiliar titration and empirical formula problems with clean, verifiable dimensional logic.',
+      },
     },
     {
       id: 'g11-el',
@@ -101,6 +132,12 @@ export const DEFAULT_UNITS_BY_GRADE: Record<GradeLevel, ChemistryUnit[]> = {
       symbol: 'El',
       name: 'Electrochemistry',
       focusArea: 'Electrolysis of molten and aqueous compounds, and fuel cells',
+      levelDescriptors: {
+        1: 'Learning electrode terms, ion movement, and basic electrolysis observations.',
+        2: 'Predicting anode/cathode products in simple molten and aqueous electrolytes with guidance.',
+        3: 'Writing balanced half-equations and explaining selective discharge and electroplating accurately.',
+        4: 'Analyzing competing ion discharge, fuel-cell efficiency, and industrial applications independently.',
+      },
     },
     {
       id: 'g11-rx',
@@ -109,6 +146,12 @@ export const DEFAULT_UNITS_BY_GRADE: Record<GradeLevel, ChemistryUnit[]> = {
       symbol: 'Rx',
       name: 'Chemical Reactions',
       focusArea: 'Rates of reaction, reversible reactions, equilibrium, and redox',
+      levelDescriptors: {
+        1: 'Recognizing physical vs. chemical changes, rate factors, and basic oxidation/reduction terms.',
+        2: 'Explaining rate changes and redox shifts using collision theory and guided examples.',
+        3: 'Interpreting rate graphs, Le Chatelier equilibrium shifts, and oxidation states independently.',
+        4: 'Synthesizing kinetics, equilibrium yield, and redox behavior across unfamiliar industrial conditions.',
+      },
     },
   ],
   '12': [
@@ -119,6 +162,12 @@ export const DEFAULT_UNITS_BY_GRADE: Record<GradeLevel, ChemistryUnit[]> = {
       symbol: 'Th',
       name: 'Chemical Energetics & Entropy',
       focusArea: 'Born-Haber cycles, entropy, and Gibbs free energy',
+      levelDescriptors: {
+        1: 'Building familiarity with lattice enthalpy, entropy sign predictions, and energy cycles.',
+        2: 'Constructing Born-Haber cycles and calculating Gibbs free energy with structured guidance.',
+        3: 'Applying enthalpy, entropy, and feasibility calculations accurately across ionic and solution systems.',
+        4: 'Connecting thermodynamic trends, charge density, and temperature feasibility across unfamiliar reactions.',
+      },
     },
     {
       id: 'g12-el',
@@ -127,6 +176,12 @@ export const DEFAULT_UNITS_BY_GRADE: Record<GradeLevel, ChemistryUnit[]> = {
       symbol: 'El',
       name: 'Electrochemistry',
       focusArea: 'Standard electrode potentials, Nernst equation, and fuel cells',
+      levelDescriptors: {
+        1: 'Learning standard electrode setup, cell notation, and how E° values compare.',
+        2: 'Calculating cell EMF and predicting feasibility under standard conditions with guidance.',
+        3: 'Applying E° values, non-standard Nernst shifts, and redox predictions independently.',
+        4: 'Synthesizing electrode kinetics, concentration effects, and electrochemical cell design smoothly.',
+      },
     },
     {
       id: 'g12-eq',
@@ -135,6 +190,12 @@ export const DEFAULT_UNITS_BY_GRADE: Record<GradeLevel, ChemistryUnit[]> = {
       symbol: 'Eq',
       name: 'Further Equilibria & Kinetics',
       focusArea: 'Buffers, Ka/Ksp, rate equations, and reaction mechanisms',
+      levelDescriptors: {
+        1: 'Practicing Ka/pH expressions, buffer components, and reading initial rate tables.',
+        2: 'Solving buffer pH, Ksp, and rate-order problems consistently with worked scaffolds.',
+        3: 'Linking rate equations to rate-determining steps and handling buffer/titration curves independently.',
+        4: 'Deriving complex mechanisms and quantitative equilibrium shifts cleanly in unfamiliar problems.',
+      },
     },
     {
       id: 'g12-tr',
@@ -143,6 +204,12 @@ export const DEFAULT_UNITS_BY_GRADE: Record<GradeLevel, ChemistryUnit[]> = {
       symbol: 'Tr',
       name: 'Transition Elements',
       focusArea: 'Ligand exchange, complex colors, and variable oxidation states',
+      levelDescriptors: {
+        1: 'Learning d-block properties, coordination numbers, and common complex ion colors.',
+        2: 'Explaining ligand exchange and variable oxidation states with structured reference.',
+        3: 'Connecting d-orbital splitting, stability constants, and catalysis clearly across transition complexes.',
+        4: 'Predicting stereoisomerism, redox catalysis, and ligand substitution equilibria independently.',
+      },
     },
     {
       id: 'g12-og',
@@ -151,6 +218,12 @@ export const DEFAULT_UNITS_BY_GRADE: Record<GradeLevel, ChemistryUnit[]> = {
       symbol: 'Og',
       name: 'A2 Organic Synthesis',
       focusArea: 'Arenes, acyl chlorides, amino acids, and multi-step synthesis',
+      levelDescriptors: {
+        1: 'Building familiarity with benzene reactivity, functional group tests, and polymer links.',
+        2: 'Tracing electrophilic substitution and condensation reactions with guided synthesis maps.',
+        3: 'Designing multi-step synthesis pathways and explaining acyl/arene reactivity independently.',
+        4: 'Planning elegant multi-step routes and stereochemical mechanisms across unfamiliar organic targets.',
+      },
     },
     {
       id: 'g12-an',
@@ -159,6 +232,12 @@ export const DEFAULT_UNITS_BY_GRADE: Record<GradeLevel, ChemistryUnit[]> = {
       symbol: 'An',
       name: 'Spectroscopy & Practical',
       focusArea: '1H/13C NMR, chromatography, and independent investigation',
+      levelDescriptors: {
+        1: 'Practicing chemical shift tables, peak integration, and basic chromatography Rf reading.',
+        2: 'Deducing simple organic structures from combined IR, MS, and NMR spectra with guidance.',
+        3: 'Interpreting splitting patterns, D2O exchange, and chromatographic evidence independently.',
+        4: 'Integrating multi-spectra evidence and experimental error analysis to verify complex structures.',
+      },
     },
   ],
 };
@@ -176,6 +255,12 @@ export const HABIT_CRITERIA: HabitCriterionDefinition[] = [
     shortLabel: 'Curiosity & Inquiry',
     description:
       'Asking thoughtful "why" and "how" questions, engaging with demonstrations, and seeking understanding beyond rote formulas',
+    levelDescriptors: {
+      1: 'Rarely asks questions in class or labs and needs prompting to voice confusion early.',
+      2: 'Beginning to ask questions during check-ins, though often waits for teacher prompts.',
+      3: 'Asks clear, relevant questions during demos and seeks the reasoning behind reactions.',
+      4: 'Regularly asks insightful "why" and "what if" questions linking labs to particle models.',
+    },
     levelPhrases: {
       4: [
         '{firstName} brings lively scientific curiosity to class, regularly asking insightful "why" and "what if" questions that connect lab observations to particle behavior',
@@ -217,6 +302,12 @@ export const HABIT_CRITERIA: HabitCriterionDefinition[] = [
     shortLabel: 'Assignment Discipline',
     description:
       'Submitting homework, lab reports, and practice tasks on time with consistent completeness and care',
+    levelDescriptors: {
+      1: 'Several assignments missed or submitted late; needs a structured daily dorm checklist.',
+      2: 'Completes most work, with occasional late submissions or rushed steps near deadlines.',
+      3: 'Submits homework and lab write-ups reliably on time with steady completeness.',
+      4: 'Consistently punctual across every task, turning in thorough, well-checked work early.',
+    },
     levelPhrases: {
       4: [
         '{firstName} submits homework, practice sets, and lab write-ups consistently on time with thorough, carefully checked work',
@@ -258,6 +349,12 @@ export const HABIT_CRITERIA: HabitCriterionDefinition[] = [
     shortLabel: 'Conduct & Adab',
     description:
       'Staying alert and rested in class, using respectful language with teachers and peers, and maintaining a positive learning posture',
+    levelDescriptors: {
+      1: 'Struggles to stay awake and alert in class at times and needs reminders on respectful speech.',
+      2: 'Generally polite, though occasional drowsiness or casual side remarks interrupt focus.',
+      3: 'Alert, attentive, and courteous in class, upholding respectful language with everyone.',
+      4: 'Models exemplary adab—arriving rested, focused, and warm in every classroom interaction.',
+    },
     levelPhrases: {
       4: [
         '{firstName} models exemplary classroom adab, staying attentive throughout lessons and speaking with warmth and respect to peers and teachers',
@@ -299,6 +396,12 @@ export const HABIT_CRITERIA: HabitCriterionDefinition[] = [
     shortLabel: 'Lab Collaboration',
     description:
       'Sharing bench duties fairly, communicating respectfully with partners, and practicing amanah with lab equipment and safety',
+    levelDescriptors: {
+      1: 'Needs closer supervision to follow safety rules, share bench duties, and clean stations.',
+      2: 'Willing teammate who benefits from clearer role sharing and consistent station cleanup.',
+      3: 'Collaborates smoothly with lab partners, follows safety rules, and keeps stations clean.',
+      4: 'Exemplary partner who shares tasks fairly, listens well, and models lab equipment amanah.',
+    },
     levelPhrases: {
       4: [
         '{firstName} is an exemplary lab partner who shares bench duties fairly, listens closely to teammates, and upholds safety and equipment amanah',
@@ -336,187 +439,111 @@ export const HABIT_CRITERIA: HabitCriterionDefinition[] = [
   },
 ];
 
-export const SAMPLE_STUDENTS: StudentProfile[] = [
-  {
-    id: 'sample-1',
-    firstName: 'Aisyah',
-    lastName: 'Rahmadani',
-    gradeLevel: '10',
-    period: '10A',
-    pronouns: 'she/her',
-    unitMastery: {
-      'g10-sm': 4,
-      'g10-ae': 4,
-      'g10-en': 4,
-      'g10-ed': 3,
-    },
-    learningCharacter: {
-      curiosity: 4,
-      discipline: 4,
-      conduct: 4,
-      collaboration: 4,
-    },
-    variantSeed: 0,
-    teacherNotes:
-      'Led electrolysis setup smoothly; ask parents about science olympiad interest.',
-    followUps: [
-      { id: 'fu-1', text: 'Share Chemistry Olympiad enrichment sheet', done: false },
-    ],
-    conferenceCompleted: false,
-    isSample: true,
-    updatedAt: 1733480000000,
-  },
-  {
-    id: 'sample-2',
-    firstName: 'Rafi',
-    lastName: 'Pratama',
-    gradeLevel: '10',
-    period: '10A',
-    pronouns: 'he/him',
-    unitMastery: {
-      'g10-sm': 4,
-      'g10-ae': 3,
-      'g10-en': 2,
-      'g10-ed': 3,
-    },
-    learningCharacter: {
-      curiosity: 3,
-      discipline: 4,
-      conduct: 3,
-      collaboration: 2,
-    },
-    variantSeed: 0,
-    teacherNotes:
-      'Very fast with mole conversions; remind about listening to lab partners before rushing ahead.',
-    followUps: [
-      {
-        id: 'fu-2',
-        text: 'Share salt preparation visual guide before next quiz',
-        done: true,
-      },
-    ],
-    conferenceCompleted: true,
-    isSample: true,
-    updatedAt: 1733480100000,
-  },
-  {
-    id: 'sample-3',
-    firstName: 'Nabila',
-    lastName: 'Putri',
-    gradeLevel: '10',
-    period: '10B',
-    pronouns: 'she/her',
-    unitMastery: {
-      'g10-sm': 4,
-      'g10-ae': 3,
-      'g10-en': 4,
-      'g10-ed': 2,
-    },
-    learningCharacter: {
-      curiosity: 4,
-      discipline: 3,
-      conduct: 4,
-      collaboration: 3,
-    },
-    variantSeed: 0,
-    teacherNotes:
-      'Thoughtful questions during bonding labs. Benefits from step-by-step stoichiometry scaffolds.',
-    followUps: [],
-    conferenceCompleted: false,
-    isSample: true,
-    updatedAt: 1733480200000,
-  },
-  {
-    id: 'sample-4',
-    firstName: 'Farhan',
-    lastName: 'Hakim',
-    gradeLevel: '11',
-    period: '11B',
-    pronouns: 'he/him',
-    unitMastery: {
-      'g11-st': 2,
-      'g11-el': 2,
-      'g11-rx': 3,
-    },
-    learningCharacter: {
-      curiosity: 3,
-      discipline: 1,
-      conduct: 2,
-      collaboration: 3,
-    },
-    variantSeed: 0,
-    teacherNotes:
-      'Engages well in AS practicals, but missed two problem sets and looked sleepy in Tuesday morning class.',
-    followUps: [
-      {
-        id: 'fu-3',
-        text: 'Check in with dorm mentor on evening sleep and homework tracker',
-        done: false,
-      },
-    ],
-    conferenceCompleted: false,
-    isSample: true,
-    updatedAt: 1733480300000,
-  },
-  {
-    id: 'sample-5',
-    firstName: 'Zahra',
-    lastName: 'Azzahra',
-    gradeLevel: '11',
-    period: '11A',
-    pronouns: 'she/her',
-    unitMastery: {
-      'g11-st': 3,
-      'g11-el': 4,
-      'g11-rx': 3,
-    },
-    learningCharacter: {
-      curiosity: 2,
-      discipline: 4,
-      conduct: 4,
-      collaboration: 3,
-    },
-    variantSeed: 0,
-    teacherNotes:
-      'Quietly thorough and punctual. Encourage asking questions early when Kp equilibrium shifts feel tricky.',
-    followUps: [],
-    conferenceCompleted: false,
-    isSample: true,
-    updatedAt: 1733480400000,
-  },
-  {
-    id: 'sample-6',
-    firstName: 'Dimas',
-    lastName: 'Nugroho',
-    gradeLevel: '12',
-    period: '12A',
-    pronouns: 'he/him',
-    unitMastery: {
-      'g12-th': 3,
-      'g12-el': 2,
-      'g12-eq': 1,
-      'g12-tr': 3,
-      'g12-og': 2,
-      'g12-an': 3,
-    },
-    learningCharacter: {
-      curiosity: 4,
-      discipline: 2,
-      conduct: 1,
-      collaboration: 2,
-    },
-    variantSeed: 0,
-    teacherNotes:
-      'Curious about A2 spectroscopy, but put head down twice this week and needs reminders on respectful tone in group work.',
-    followUps: [
-      {
-        id: 'fu-4',
-        text: 'Align dorm lights-out check-in and seat near front of room',
-        done: false,
-      },
-    ],
-    conferenceCompleted: false,
-    isSample: true,
-    updatedAt: 1733480500000,
-  },
+type RosterSeedEntry = [
+  fullName: string,
+  period: string,
+  gradeLevel: GradeLevel,
+  pronouns: Pronouns,
 ];
+
+const INITIAL_ROSTER_ENTRIES: RosterSeedEntry[] = [
+  // X IPA 1 (18 students, Grade 10)
+  ['Amando Saktika Ardhani', 'X IPA 1', '10', 'he/him'],
+  ['Attalah Raditya Hakim', 'X IPA 1', '10', 'he/him'],
+  ['Dhaffy Rafisqy Ramadhan Hartono', 'X IPA 1', '10', 'he/him'],
+  ['Farrel Ahnaf Ginting', 'X IPA 1', '10', 'he/him'],
+  ['Gerald Athallah Ayung', 'X IPA 1', '10', 'he/him'],
+  ['Haiban Amanullah Rusydan', 'X IPA 1', '10', 'he/him'],
+  ['Muhammad Abyan Akmal Wafa', 'X IPA 1', '10', 'he/him'],
+  ['Muhammad Fathan Mubiina', 'X IPA 1', '10', 'he/him'],
+  ['Muhammad Kenzie Abie', 'X IPA 1', '10', 'he/him'],
+  ['Muhammad Toriq Al Akbar', 'X IPA 1', '10', 'he/him'],
+  ['Prawira Rafif Hambali', 'X IPA 1', '10', 'he/him'],
+  ['Prince Naveen Yumasa', 'X IPA 1', '10', 'he/him'],
+  ['Radhika Arsya Adhyastha', 'X IPA 1', '10', 'he/him'],
+  ['Rafa Hayfa Sasmita', 'X IPA 1', '10', 'he/him'],
+  ['Rahmat Adrian Sitorus', 'X IPA 1', '10', 'he/him'],
+  ['Raja Darian Ksatria', 'X IPA 1', '10', 'he/him'],
+  ['Syazwi Saleh', 'X IPA 1', '10', 'he/him'],
+  ['Xander Nathaniel Budiyanto', 'X IPA 1', '10', 'he/him'],
+
+  // X IPA 2 (11 students, Grade 10)
+  ['Audrey Atha Nityasa', 'X IPA 2', '10', 'she/her'],
+  ['Carissa Zhafira Ziaramadhan', 'X IPA 2', '10', 'she/her'],
+  ['Elvira Natavia Mayputri Hasan', 'X IPA 2', '10', 'she/her'],
+  ['Fadiyah Nida Naifah', 'X IPA 2', '10', 'she/her'],
+  ['Jihan Khansa Adzkiya Helga', 'X IPA 2', '10', 'she/her'],
+  ['Kayyisa Mazea Arlym', 'X IPA 2', '10', 'she/her'],
+  ['Namira Maharani Reyhalil', 'X IPA 2', '10', 'she/her'],
+  ['Queenza Annisava Herri', 'X IPA 2', '10', 'she/her'],
+  ['Syaquila Janeeta Laurie', 'X IPA 2', '10', 'she/her'],
+  ['Tara Azkia Halona Yustisio', 'X IPA 2', '10', 'she/her'],
+  ['Wanda Zhafira Nur Izzatunnisa', 'X IPA 2', '10', 'she/her'],
+
+  // XI IPA 1 (12 students, Grade 11)
+  ['Andi Muhammad Fawwaaz Faqih', 'XI IPA 1', '11', 'he/him'],
+  ['Athar Mahesa Putra', 'XI IPA 1', '11', 'he/him'],
+  ['Daffa Sardjasasmita', 'XI IPA 1', '11', 'he/him'],
+  ['Fathir Eka', 'XI IPA 1', '11', 'he/him'],
+  ['Genius Daanish Susanto', 'XI IPA 1', '11', 'he/him'],
+  ['Ghazy Muhammad Rafael', 'XI IPA 1', '11', 'he/him'],
+  ['Kumara Panji Darojatun', 'XI IPA 1', '11', 'he/him'],
+  ['Muhammad Aidan Arrayyan', 'XI IPA 1', '11', 'he/him'],
+  ['Muhammad Arvan Sholih', 'XI IPA 1', '11', 'he/him'],
+  ['Muhammad Azril Artaputra', 'XI IPA 1', '11', 'he/him'],
+  ['Muhammad Danish Sayoko', 'XI IPA 1', '11', 'he/him'],
+  ['Zaidan Firas Zulkarnain', 'XI IPA 1', '11', 'he/him'],
+
+  // XI IPA 2 (13 students, Grade 11)
+  ['Adzkiya Zalfa Athifa', 'XI IPA 2', '11', 'she/her'],
+  ['Amabel Naquita Demerly', 'XI IPA 2', '11', 'she/her'],
+  ['Aminah Nada Fakhirah', 'XI IPA 2', '11', 'she/her'],
+  ['Andi Andara Salsabila', 'XI IPA 2', '11', 'she/her'],
+  ['Asyifa Syazikirana Syahril', 'XI IPA 2', '11', 'she/her'],
+  ['Nadia Putri Ananda', 'XI IPA 2', '11', 'she/her'],
+  ['Nadiah Fauziyah Hakim', 'XI IPA 2', '11', 'she/her'],
+  ['Naurah Syafa Putri Harimurti', 'XI IPA 2', '11', 'she/her'],
+  ['Quinsyadza Tsabitha Maryanto', 'XI IPA 2', '11', 'she/her'],
+  ['Raissya Azzalya Susanti', 'XI IPA 2', '11', 'she/her'],
+  ['Saskia Azra Fadilla', 'XI IPA 2', '11', 'she/her'],
+  ['Shafira Syufi Syukur', 'XI IPA 2', '11', 'she/her'],
+  ['Shaomi Cheryl Adzka Adiona', 'XI IPA 2', '11', 'she/her'],
+];
+
+function buildRosterStudent(
+  [fullName, period, gradeLevel, pronouns]: RosterSeedEntry,
+  index: number
+): StudentProfile {
+  const parts = fullName.trim().split(/\s+/);
+  const firstName = parts[0] ?? '';
+  const lastName = parts.slice(1).join(' ');
+  const unitMastery: Record<string, MasteryLevel> = {};
+  for (const unit of DEFAULT_UNITS_BY_GRADE[gradeLevel]) {
+    unitMastery[unit.id] = 3;
+  }
+  return {
+    id: `icm-${gradeLevel}-${index + 1}`,
+    firstName,
+    lastName,
+    gradeLevel,
+    period,
+    pronouns,
+    unitMastery,
+    learningCharacter: {
+      curiosity: 3,
+      discipline: 3,
+      conduct: 3,
+      collaboration: 3,
+    },
+    variantSeed: index,
+    teacherNotes: '',
+    followUps: [],
+    conferenceCompleted: false,
+    isSample: false,
+    updatedAt: 1733480000000 + index * 1000,
+  };
+}
+
+export const SAMPLE_STUDENTS: StudentProfile[] = INITIAL_ROSTER_ENTRIES.map(
+  buildRosterStudent
+);

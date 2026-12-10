@@ -12,13 +12,20 @@ import {
   MasteryLevel,
   StudentProfile,
 } from '../types/chemistry';
+import { HabitWatermark } from './HabitWatermarks';
 import { CheckIcon, CloseIcon } from './Icons';
 import { PresentationWatermarks } from './PresentationWatermarks';
+import { SessionTimer } from './SessionTimer';
+import { TopicWatermark } from './TopicWatermarks';
 
 interface PresentationDeckProps {
   student: StudentProfile;
   units: ChemistryUnit[];
   copy: GeneratedProfileCopy;
+  secondsLeft: number;
+  timerRunning: boolean;
+  onToggleTimer: () => void;
+  onResetTimer: () => void;
   onExit: () => void;
 }
 
@@ -72,6 +79,10 @@ export const PresentationDeck: React.FC<PresentationDeckProps> = ({
   student,
   units,
   copy,
+  secondsLeft,
+  timerRunning,
+  onToggleTimer,
+  onResetTimer,
   onExit,
 }) => {
   const [slide, setSlide] = useState(0);
@@ -142,7 +153,7 @@ export const PresentationDeck: React.FC<PresentationDeckProps> = ({
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-[#F6F8F9] text-slate-900">
       {/* Top Bar */}
-      <header className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-3 sm:px-8">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <img
             src="/icm-logo.png"
@@ -162,7 +173,16 @@ export const PresentationDeck: React.FC<PresentationDeckProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex justify-center">
+          <SessionTimer
+            secondsLeft={secondsLeft}
+            isRunning={timerRunning}
+            onToggle={onToggleTimer}
+            onReset={onResetTimer}
+          />
+        </div>
+
+        <div className="flex items-center justify-end gap-3">
           <span className="hidden text-xs font-semibold tabular-nums text-slate-500 sm:inline">
             Slide {slide + 1} of {totalSlides}
           </span>
@@ -299,35 +319,49 @@ export const PresentationDeck: React.FC<PresentationDeckProps> = ({
                 </div>
               </div>
 
-              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div
+                className={`mt-5 grid gap-3.5 ${
+                  units.length === 4
+                    ? 'grid-cols-1 sm:grid-cols-2'
+                    : 'grid-cols-1 sm:grid-cols-3'
+                }`}
+              >
                 {units.map((unit, idx) => {
                   const level = (student.unitMastery[unit.id] ?? 2) as MasteryLevel;
                   const style = getTileStyle(level);
+                  const descriptor = unit.levelDescriptors?.[level] ?? unit.focusArea;
                   return (
                     <div
                       key={unit.id}
                       style={{ animationDelay: `${idx * 55}ms` }}
-                      className={`animate-item-reveal flex flex-col justify-between rounded-xl border p-3.5 ${style.card}`}
+                      className={`animate-item-reveal relative flex flex-col justify-between overflow-hidden rounded-xl border p-4 ${style.card}`}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-xs font-semibold tabular-nums text-slate-500">
-                            {String(unit.atomicNumber).padStart(2, '0')}
-                          </span>
-                          <span className={`text-2xl font-bold ${style.symbol}`}>
-                            {unit.symbol}
+                      <div
+                        className={`pointer-events-none absolute -bottom-3 -right-3 opacity-[0.11] ${style.symbol}`}
+                      >
+                        <TopicWatermark unit={unit} className="h-24 w-24" />
+                      </div>
+                      <div className="relative z-10">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-baseline gap-2">
+                            <span className="text-xs font-semibold tabular-nums text-slate-500">
+                              {String(unit.atomicNumber).padStart(2, '0')}
+                            </span>
+                            <h2 className="text-base font-semibold text-slate-900">
+                              {unit.name}
+                            </h2>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold ${style.badge}`}
+                          >
+                            {MASTERY_LABELS[level]}
                           </span>
                         </div>
-                        <span
-                          className={`rounded-md px-2 py-0.5 text-xs font-semibold ${style.badge}`}
-                        >
-                          {MASTERY_LABELS[level]}
-                        </span>
+                        <p className="mt-2 pr-6 text-xs leading-relaxed text-slate-700">
+                          {descriptor}
+                        </p>
                       </div>
-                      <div className="mt-2 text-sm font-semibold text-slate-900">
-                        {unit.name}
-                      </div>
-                      <div className="mt-2.5 grid grid-cols-4 gap-1.5">
+                      <div className="relative z-10 mt-3.5 grid grid-cols-4 gap-1.5">
                         {([1, 2, 3, 4] as MasteryLevel[]).map((seg) => (
                           <div
                             key={seg}
@@ -385,9 +419,14 @@ export const PresentationDeck: React.FC<PresentationDeckProps> = ({
                     <div
                       key={criterion.id}
                       style={{ animationDelay: `${idx * 65}ms` }}
-                      className={`animate-item-reveal flex flex-col justify-between rounded-xl border p-4 ${style.card}`}
+                      className={`animate-item-reveal relative flex flex-col justify-between overflow-hidden rounded-xl border p-4 ${style.card}`}
                     >
-                      <div>
+                      <div
+                        className={`pointer-events-none absolute -bottom-3 -right-3 opacity-[0.11] ${style.symbol}`}
+                      >
+                        <HabitWatermark criterionId={criterion.id} className="h-24 w-24" />
+                      </div>
+                      <div className="relative z-10">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-baseline gap-2">
                             <span className="text-xs font-semibold tabular-nums text-slate-500">
@@ -403,12 +442,12 @@ export const PresentationDeck: React.FC<PresentationDeckProps> = ({
                             {HABIT_LABELS[level]}
                           </span>
                         </div>
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                          {criterion.description}
+                        <p className="mt-2 pr-6 text-xs leading-relaxed text-slate-700">
+                          {criterion.levelDescriptors[level]}
                         </p>
                       </div>
 
-                      <div className="mt-3.5 grid grid-cols-4 gap-1.5">
+                      <div className="relative z-10 mt-3.5 grid grid-cols-4 gap-1.5">
                         {([1, 2, 3, 4] as HabitLevel[]).map((seg) => (
                           <div
                             key={seg}

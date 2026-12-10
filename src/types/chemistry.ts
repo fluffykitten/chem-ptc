@@ -21,6 +21,7 @@ export interface ChemistryUnit {
   symbol: string;
   name: string;
   focusArea: string;
+  levelDescriptors?: Record<MasteryLevel, string>;
 }
 
 export interface FollowUpItem {
@@ -72,6 +73,7 @@ export interface HabitCriterionDefinition {
   label: string;
   shortLabel: string;
   description: string;
+  levelDescriptors: Record<HabitLevel, string>;
   /** 3 distinct phrasing variants per rating level (1..4) */
   levelPhrases: Record<HabitLevel, [string, string, string]>;
   growthActions: [string, string];

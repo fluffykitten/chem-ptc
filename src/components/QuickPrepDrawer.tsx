@@ -237,8 +237,9 @@ export const QuickPrepDrawer: React.FC<QuickPrepDrawerProps> = ({
                     value={draft.period}
                     onChange={(e) => {
                       const nextPeriod = e.target.value;
-                      const trimmed = nextPeriod.trim();
+                      const trimmed = nextPeriod.trim().toUpperCase();
                       const shouldInfer =
+                        /^(10|11|12|X|XI|XII)\b/.test(trimmed) ||
                         trimmed.startsWith('10') ||
                         trimmed.startsWith('11') ||
                         trimmed.startsWith('12');

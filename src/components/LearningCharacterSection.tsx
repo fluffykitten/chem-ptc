@@ -9,6 +9,7 @@ import {
   HabitLevel,
   StudentProfile,
 } from '../types/chemistry';
+import { HabitWatermark } from './HabitWatermarks';
 import { ShuffleIcon } from './Icons';
 
 interface LearningCharacterSectionProps {
@@ -22,6 +23,7 @@ interface LearningCharacterSectionProps {
 
 function getHabitTileStyle(level: HabitLevel): {
   card: string;
+  watermark: string;
   badge: string;
   barActive: string;
 } {
@@ -29,18 +31,21 @@ function getHabitTileStyle(level: HabitLevel): {
     case 4:
       return {
         card: 'border-teal-600 bg-teal-50/70',
+        watermark: 'text-teal-800',
         badge: 'bg-teal-700 text-white',
         barActive: 'bg-teal-700',
       };
     case 3:
       return {
         card: 'border-teal-300 bg-white',
+        watermark: 'text-teal-700',
         badge: 'bg-teal-100 text-teal-900',
         barActive: 'bg-teal-600',
       };
     case 2:
       return {
         card: 'border-slate-300 bg-white',
+        watermark: 'text-slate-600',
         badge: 'bg-slate-100 text-slate-800',
         barActive: 'bg-slate-600',
       };
@@ -48,6 +53,7 @@ function getHabitTileStyle(level: HabitLevel): {
     default:
       return {
         card: 'border-amber-300 bg-amber-50/40',
+        watermark: 'text-amber-700',
         badge: 'bg-amber-100 text-amber-900',
         barActive: 'bg-amber-600',
       };
@@ -106,7 +112,7 @@ export const LearningCharacterSection: React.FC<LearningCharacterSectionProps> =
         </div>
       </div>
 
-      {/* 4 Learning & Character criteria cards */}
+      {/* 4 Learning & Character watermark cards */}
       <div className="mt-5 grid grid-cols-1 gap-3.5 md:grid-cols-2">
         {HABIT_CRITERIA.map((criterion, index) => {
           const level = (student.learningCharacter?.[criterion.id] ?? 3) as HabitLevel;
@@ -115,9 +121,17 @@ export const LearningCharacterSection: React.FC<LearningCharacterSectionProps> =
           return (
             <div
               key={criterion.id}
-              className={`flex flex-col justify-between rounded-lg border p-4 transition-colors ${style.card}`}
+              title={criterion.description}
+              className={`relative flex flex-col justify-between overflow-hidden rounded-lg border p-4 transition-colors ${style.card}`}
             >
-              <div>
+              {/* Habit SVG watermark */}
+              <div
+                className={`pointer-events-none absolute -bottom-3 -right-3 opacity-[0.11] ${style.watermark}`}
+              >
+                <HabitWatermark criterionId={criterion.id} className="h-28 w-28" />
+              </div>
+
+              <div className="relative z-10">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-baseline gap-2">
                     <span className="text-xs font-semibold tabular-nums text-slate-500">
@@ -133,13 +147,16 @@ export const LearningCharacterSection: React.FC<LearningCharacterSectionProps> =
                     {HABIT_LABELS[level]}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                  {criterion.description}
+                <p className="mt-2 pr-8 text-xs leading-relaxed text-slate-700">
+                  {criterion.levelDescriptors[level]}
+                </p>
+                <p className="mt-1 pr-8 text-[11px] text-slate-500">
+                  Focus: {criterion.description}
                 </p>
               </div>
 
               {/* 4-segment habit bar (clickable in teacher mode for quick adjustment) */}
-              <div className="mt-3.5">
+              <div className="relative z-10 mt-3.5">
                 <div
                   className="grid grid-cols-4 gap-1.5"
                   aria-label={`${criterion.label}: ${HABIT_LABELS[level]} (${HABIT_DESCRIPTIONS[level]})`}

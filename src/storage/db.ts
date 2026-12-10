@@ -151,13 +151,16 @@ export async function initDb(): Promise<{
     await tx.objectStore('meta').put({ key: 'learning_character_v3', value: true });
     await tx.objectStore('meta').put({ key: 'grade_units_v4', value: true });
     await tx.objectStore('meta').put({ key: 'grade_units_v5', value: true });
+    await tx.objectStore('meta').put({ key: 'real_roster_v6', value: true });
+    await tx.objectStore('meta').put({ key: 'real_roster_v7', value: true });
+    await tx.objectStore('meta').put({ key: 'topic_cards_v8', value: true });
     await tx.done;
 
     units = [...DEFAULT_UNITS];
     students = [...SAMPLE_STUDENTS];
   } else {
-    const migratedV5 = await db.get('meta', 'grade_units_v5');
-    if (!migratedV5) {
+    const migratedV7 = await db.get('meta', 'real_roster_v7');
+    if (!migratedV7) {
       const tx = db.transaction(['units', 'students', 'meta'], 'readwrite');
       await tx.objectStore('units').clear();
       for (const unit of DEFAULT_UNITS) {
@@ -173,16 +176,31 @@ export async function initDb(): Promise<{
           await tx.objectStore('students').put(normalized);
         }
       }
-      for (const sample of SAMPLE_STUDENTS) {
-        await tx.objectStore('students').put(sample);
+      for (const student of SAMPLE_STUDENTS) {
+        await tx.objectStore('students').put(student);
       }
       await tx.objectStore('meta').put({ key: 'icm_samples_v2', value: true });
       await tx.objectStore('meta').put({ key: 'learning_character_v3', value: true });
       await tx.objectStore('meta').put({ key: 'grade_units_v4', value: true });
       await tx.objectStore('meta').put({ key: 'grade_units_v5', value: true });
+      await tx.objectStore('meta').put({ key: 'real_roster_v6', value: true });
+      await tx.objectStore('meta').put({ key: 'real_roster_v7', value: true });
+      await tx.objectStore('meta').put({ key: 'topic_cards_v8', value: true });
       await tx.done;
       units = await db.getAll('units');
       students = await db.getAll('students');
+    } else {
+      const migratedV8 = await db.get('meta', 'topic_cards_v8');
+      if (!migratedV8) {
+        const tx = db.transaction(['units', 'meta'], 'readwrite');
+        await tx.objectStore('units').clear();
+        for (const unit of DEFAULT_UNITS) {
+          await tx.objectStore('units').put(unit);
+        }
+        await tx.objectStore('meta').put({ key: 'topic_cards_v8', value: true });
+        await tx.done;
+        units = await db.getAll('units');
+      }
     }
   }
 
@@ -264,4 +282,26 @@ export async function saveUnits(units: ChemistryUnit[]): Promise<void> {
     await tx.store.put(normalizeUnitRecord(unit));
   }
   await tx.done;
+}
+
+export async function restoreDefaultRoster(): Promise<{
+  students: StudentProfile[];
+  units: ChemistryUnit[];
+}> {
+  const db = await getDb();
+  const tx = db.transaction(['units', 'students', 'meta'], 'readwrite');
+  await tx.objectStore('units').clear();
+  for (const unit of DEFAULT_UNITS) {
+    await tx.objectStore('units').put(unit);
+  }
+  for (const student of SAMPLE_STUDENTS) {
+    await tx.objectStore('students').put(student);
+  }
+  await tx.objectStore('meta').put({ key: 'initialized', value: true });
+  await tx.objectStore('meta').put({ key: 'real_roster_v7', value: true });
+  await tx.done;
+
+  const allStudents = await getAllStudents();
+  const allUnits = await getAllUnits();
+  return { students: allStudents, units: allUnits };
 }

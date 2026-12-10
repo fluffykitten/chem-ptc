@@ -13,6 +13,7 @@ import { LearningCharacterSection } from './components/LearningCharacterSection'
 import { PresentationDeck } from './components/PresentationDeck';
 import { QuickPrepDrawer } from './components/QuickPrepDrawer';
 import { RosterSidebar } from './components/RosterSidebar';
+import { SessionTimer } from './components/SessionTimer';
 import { TakeawaySection } from './components/TakeawaySection';
 import { TeacherNotesPanel } from './components/TeacherNotesPanel';
 import { UnitsModal } from './components/UnitsModal';
@@ -23,6 +24,7 @@ import {
   deleteStudent,
   getAllStudents,
   initDb,
+  restoreDefaultRoster,
   saveStudent,
   saveUnits,
 } from './storage/db';
@@ -35,12 +37,17 @@ import {
   StudentProfile,
 } from './types/chemistry';
 
+const SESSION_DURATION_SECONDS = 8 * 60;
+
 export function App() {
   const [students, setStudents] = useState<StudentProfile[]>([]);
   const [units, setUnits] = useState<ChemistryUnit[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [secondsLeft, setSecondsLeft] = useState(SESSION_DURATION_SECONDS);
+  const [timerRunning, setTimerRunning] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [periodFilter, setPeriodFilter] = useState('all');
@@ -80,6 +87,26 @@ export function App() {
   useEffect(() => {
     loadWorkspace();
   }, [loadWorkspace]);
+
+  // Reset the 8-minute session timer whenever switching to a different student
+  useEffect(() => {
+    setSecondsLeft(SESSION_DURATION_SECONDS);
+    setTimerRunning(false);
+  }, [selectedId]);
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    const interval = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setTimerRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [timerRunning]);
 
   // Keyboard shortcuts: '/' or Ctrl/Cmd+K focuses search; Escape exits Presentation Mode
   useEffect(() => {
@@ -237,6 +264,13 @@ export function App() {
     setUnits(updatedUnits);
   };
 
+  const handleRestoreRoster = async () => {
+    const data = await restoreDefaultRoster();
+    setStudents(data.students);
+    setUnits(data.units);
+    setSelectedId(data.students[0]?.id ?? null);
+  };
+
   // Loading state
   if (loading) {
     return (
@@ -285,6 +319,17 @@ export function App() {
         student={selectedStudent}
         units={selectedStudentUnits}
         copy={generatedCopy}
+        secondsLeft={secondsLeft}
+        timerRunning={timerRunning}
+        onToggleTimer={() => {
+          if (secondsLeft > 0) {
+            setTimerRunning((prev) => !prev);
+          }
+        }}
+        onResetTimer={() => {
+          setSecondsLeft(SESSION_DURATION_SECONDS);
+          setTimerRunning(false);
+        }}
         onExit={() => setIsPresentation(false)}
       />
     );
@@ -364,6 +409,24 @@ export function App() {
           </div>
 
           {selectedStudent && (
+            <div className="flex justify-center">
+              <SessionTimer
+                secondsLeft={secondsLeft}
+                isRunning={timerRunning}
+                onToggle={() => {
+                  if (secondsLeft > 0) {
+                    setTimerRunning((prev) => !prev);
+                  }
+                }}
+                onReset={() => {
+                  setSecondsLeft(SESSION_DURATION_SECONDS);
+                  setTimerRunning(false);
+                }}
+              />
+            </div>
+          )}
+
+          {selectedStudent && (
             <div className="flex flex-wrap items-center gap-2">
               {!isPresentation && (
                 <>
@@ -399,7 +462,15 @@ export function App() {
 
               <button
                 type="button"
-                onClick={() => setIsPresentation((prev) => !prev)}
+                onClick={() => {
+                  setIsPresentation((prev) => {
+                    const next = !prev;
+                    if (next && secondsLeft > 0) {
+                      setTimerRunning(true);
+                    }
+                    return next;
+                  });
+                }}
                 aria-pressed={isPresentation}
                 className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
                   isPresentation
@@ -432,11 +503,18 @@ export function App() {
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <button
                   type="button"
+                  onClick={handleRestoreRoster}
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+                >
+                  Load 54 Class Students
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     setEditingStudent(null);
                     setDrawerOpen(true);
                   }}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   <PlusIcon className="h-4 w-4" />
                   Add First Student

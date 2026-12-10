@@ -1,6 +1,7 @@
 import React from 'react';
 import { MASTERY_DESCRIPTIONS, MASTERY_LABELS } from '../data/presets';
 import { ChemistryUnit, MasteryLevel, StudentProfile } from '../types/chemistry';
+import { TopicWatermark } from './TopicWatermarks';
 
 interface AcademicMasterySectionProps {
   student: StudentProfile;
@@ -12,7 +13,7 @@ interface AcademicMasterySectionProps {
 
 function getTileStyle(level: MasteryLevel): {
   card: string;
-  symbol: string;
+  watermark: string;
   badge: string;
   barActive: string;
 } {
@@ -20,21 +21,21 @@ function getTileStyle(level: MasteryLevel): {
     case 4:
       return {
         card: 'border-teal-600 bg-teal-50/70',
-        symbol: 'text-teal-900',
+        watermark: 'text-teal-800',
         badge: 'bg-teal-700 text-white',
         barActive: 'bg-teal-700',
       };
     case 3:
       return {
         card: 'border-teal-300 bg-white',
-        symbol: 'text-teal-800',
+        watermark: 'text-teal-700',
         badge: 'bg-teal-100 text-teal-900',
         barActive: 'bg-teal-600',
       };
     case 2:
       return {
         card: 'border-slate-300 bg-white',
-        symbol: 'text-slate-800',
+        watermark: 'text-slate-600',
         badge: 'bg-slate-100 text-slate-800',
         barActive: 'bg-slate-600',
       };
@@ -42,7 +43,7 @@ function getTileStyle(level: MasteryLevel): {
     default:
       return {
         card: 'border-amber-300 bg-amber-50/40',
-        symbol: 'text-amber-900',
+        watermark: 'text-amber-700',
         badge: 'bg-amber-100 text-amber-900',
         barActive: 'bg-amber-600',
       };
@@ -56,6 +57,11 @@ export const AcademicMasterySection: React.FC<AcademicMasterySectionProps> = ({
   isPresentation,
   onEditMasteryQuick,
 }) => {
+  const gridClass =
+    units.length === 4
+      ? 'mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2'
+      : 'mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3';
+
   return (
     <section
       aria-labelledby="heading-academic-mastery"
@@ -70,7 +76,7 @@ export const AcademicMasterySection: React.FC<AcademicMasterySectionProps> = ({
             Academic Mastery
           </h2>
           <p className="mt-0.5 text-sm text-slate-600">
-            Concept &amp; lab progression across chemistry units (qualitative mastery scale)
+            Grade {student.gradeLevel} chemistry topic progression (qualitative mastery scale)
           </p>
         </div>
 
@@ -87,41 +93,55 @@ export const AcademicMasterySection: React.FC<AcademicMasterySectionProps> = ({
         </div>
       </div>
 
-      {/* Periodic-table-style unit tiles */}
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {/* Topic watermark cards */}
+      <div className={gridClass}>
         {units.map((unit) => {
           const level = (student.unitMastery[unit.id] ?? 2) as MasteryLevel;
           const style = getTileStyle(level);
+          const descriptor = unit.levelDescriptors?.[level] ?? unit.focusArea;
 
           return (
             <div
               key={unit.id}
               title={unit.focusArea}
-              className={`flex flex-col justify-between rounded-lg border p-3.5 transition-colors ${style.card}`}
+              className={`relative flex flex-col justify-between overflow-hidden rounded-lg border p-4 transition-colors ${style.card}`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-baseline gap-2.5">
-                  <span className="text-xs font-semibold tabular-nums text-slate-500">
-                    {String(unit.atomicNumber).padStart(2, '0')}
-                  </span>
-                  <span className={`text-2xl font-bold tracking-tight ${style.symbol}`}>
-                    {unit.symbol}
-                  </span>
-                </div>
-                <span
-                  className={`rounded-md px-2 py-0.5 text-xs font-semibold ${style.badge}`}
-                >
-                  {MASTERY_LABELS[level]}
-                </span>
+              {/* Topic SVG watermark */}
+              <div
+                className={`pointer-events-none absolute -bottom-3 -right-3 opacity-[0.11] ${style.watermark}`}
+              >
+                <TopicWatermark unit={unit} className="h-28 w-28" />
               </div>
 
-              <div className="mt-2.5">
-                <div className="text-sm font-semibold text-slate-900">{unit.name}</div>
-                <div className="mt-0.5 text-xs text-slate-600">{unit.focusArea}</div>
+              <div className="relative z-10">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-xs font-semibold tabular-nums text-slate-500">
+                      {String(unit.atomicNumber).padStart(2, '0')}
+                    </span>
+                    <h3 className="text-sm font-semibold text-slate-900">
+                      {unit.name}
+                    </h3>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold ${style.badge}`}
+                  >
+                    {MASTERY_LABELS[level]}
+                  </span>
+                </div>
+
+                <p className="mt-2 pr-8 text-xs leading-relaxed text-slate-700">
+                  {descriptor}
+                </p>
+                {unit.levelDescriptors?.[level] && (
+                  <p className="mt-1 pr-8 text-[11px] text-slate-500">
+                    Scope: {unit.focusArea}
+                  </p>
+                )}
               </div>
 
               {/* 4-segment mastery bar (clickable in teacher mode for quick adjustment) */}
-              <div className="mt-3">
+              <div className="relative z-10 mt-3.5">
                 <div
                   className="grid grid-cols-4 gap-1.5"
                   aria-label={`${unit.name}: ${MASTERY_LABELS[level]} (${MASTERY_DESCRIPTIONS[level]})`}
