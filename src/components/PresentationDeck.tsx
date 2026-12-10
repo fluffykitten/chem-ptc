@@ -1,19 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import {
-  GROWTH_DISPOSITIONS,
-  LEARNER_ARCHETYPES,
+  HABIT_CRITERIA,
+  HABIT_LABELS,
   MASTERY_LABELS,
   SCHOOL_NAME,
-  SPECTRUM_AXES,
-  STRENGTH_DISPOSITIONS,
 } from '../data/presets';
 import {
   ChemistryUnit,
   GeneratedProfileCopy,
+  HabitLevel,
   MasteryLevel,
   StudentProfile,
 } from '../types/chemistry';
-import { CheckIcon, CloseIcon, FlaskHexIcon } from './Icons';
+import { CheckIcon, CloseIcon } from './Icons';
 import { PresentationWatermarks } from './PresentationWatermarks';
 
 interface PresentationDeckProps {
@@ -26,12 +25,11 @@ interface PresentationDeckProps {
 const SLIDE_TABS = [
   { id: 0, label: 'Welcome' },
   { id: 1, label: 'Mastery' },
-  { id: 2, label: 'Learning' },
-  { id: 3, label: 'Character' },
-  { id: 4, label: 'Takeaway' },
+  { id: 2, label: 'Learning & Character' },
+  { id: 3, label: 'Takeaway' },
 ] as const;
 
-function getTileStyle(level: MasteryLevel): {
+function getTileStyle(level: MasteryLevel | HabitLevel): {
   card: string;
   symbol: string;
   badge: string;
@@ -114,30 +112,45 @@ export const PresentationDeck: React.FC<PresentationDeckProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onExit, totalSlides]);
 
-  const archetype =
-    LEARNER_ARCHETYPES.find((a) => a.id === student.archetypeId) ??
-    LEARNER_ARCHETYPES[0];
+  const topUnits = units
+    .filter((u) => (student.unitMastery[u.id] ?? 2) >= 3)
+    .sort(
+      (a, b) =>
+        (student.unitMastery[b.id] ?? 2) - (student.unitMastery[a.id] ?? 2)
+    )
+    .slice(0, 3);
+  const focusUnits = units
+    .filter((u) => (student.unitMastery[u.id] ?? 2) <= 2)
+    .sort(
+      (a, b) =>
+        (student.unitMastery[a.id] ?? 2) - (student.unitMastery[b.id] ?? 2)
+    )
+    .slice(0, 2);
 
-  const strengths = student.strengthIds
-    .map((id) => STRENGTH_DISPOSITIONS.find((s) => s.id === id))
-    .filter((item): item is NonNullable<typeof item> => Boolean(item));
-
-  const growth =
-    GROWTH_DISPOSITIONS.find((g) => g.id === student.growthId) ??
-    GROWTH_DISPOSITIONS[0];
+  const ratedCriteria = HABIT_CRITERIA.map((criterion, idx) => ({
+    criterion,
+    level: (student.learningCharacter?.[criterion.id] ?? 3) as HabitLevel,
+    idx,
+  }));
+  const strongCriteria = ratedCriteria
+    .filter((item) => item.level >= 3)
+    .sort((a, b) => b.level - a.level || a.idx - b.idx);
+  const growthCriteria = ratedCriteria
+    .filter((item) => item.level <= 2)
+    .sort((a, b) => a.level - b.level || a.idx - b.idx);
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-[#F6F8F9] text-slate-900">
       {/* Top Bar */}
       <header className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-3 sm:px-8">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white">
-            <FlaskHexIcon className="h-5 w-5" />
-          </div>
+          <img
+            src="/icm-logo.png"
+            alt={SCHOOL_NAME}
+            className="h-8 w-auto shrink-0 object-contain sm:h-9"
+          />
+          <div className="hidden h-7 w-px shrink-0 bg-slate-200 sm:block" aria-hidden="true" />
           <div className="min-w-0">
-            <div className="truncate text-xs font-semibold uppercase tracking-wide text-teal-800">
-              {SCHOOL_NAME}
-            </div>
             <div className="flex items-center gap-2 truncate text-sm font-semibold text-slate-900">
               <span>
                 {student.firstName} {student.lastName}
@@ -202,13 +215,30 @@ export const PresentationDeck: React.FC<PresentationDeckProps> = ({
                   style={{ animationDelay: '70ms' }}
                 >
                   <div className="text-xs font-semibold uppercase tracking-wide text-teal-800">
-                    Chemistry Learner Archetype
+                    Academic Snapshot
                   </div>
-                  <div className="mt-1 text-lg font-bold text-slate-900">
-                    {archetype.label}
-                  </div>
-                  <div className="mt-1 text-sm text-slate-700">
-                    {archetype.shortTagline}
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {topUnits.map((unit) => (
+                      <span
+                        key={unit.id}
+                        className="rounded-md border border-teal-200 bg-white px-2.5 py-1 text-xs font-semibold text-teal-900"
+                      >
+                        {unit.symbol} · {unit.name}
+                      </span>
+                    ))}
+                    {focusUnits.map((unit) => (
+                      <span
+                        key={unit.id}
+                        className="rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900"
+                      >
+                        Focus: {unit.name}
+                      </span>
+                    ))}
+                    {topUnits.length === 0 && focusUnits.length === 0 && (
+                      <span className="text-sm text-slate-700">
+                        Building foundations across chemistry units
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -217,20 +247,25 @@ export const PresentationDeck: React.FC<PresentationDeckProps> = ({
                   style={{ animationDelay: '140ms' }}
                 >
                   <div className="text-xs font-semibold uppercase tracking-wide text-slate-600">
-                    Today’s Focus Areas
+                    Learning &amp; Character Snapshot
                   </div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
-                    {strengths.map((s) => (
+                    {strongCriteria.map((item) => (
                       <span
-                        key={s.id}
+                        key={item.criterion.id}
                         className="rounded-md border border-teal-200 bg-white px-2.5 py-1 text-xs font-semibold text-teal-900"
                       >
-                        {s.label}
+                        {item.criterion.shortLabel}
                       </span>
                     ))}
-                    <span className="rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900">
-                      Next: {growth.label}
-                    </span>
+                    {growthCriteria.map((item) => (
+                      <span
+                        key={item.criterion.id}
+                        className="rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900"
+                      >
+                        Next: {item.criterion.shortLabel}
+                      </span>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -315,142 +350,89 @@ export const PresentationDeck: React.FC<PresentationDeckProps> = ({
             </section>
           )}
 
-          {/* SLIDE 3: Learning Profile */}
+          {/* SLIDE 3: Learning & Character */}
           {slide === 2 && (
             <section
-              aria-label="Learning Profile"
+              aria-label="Learning and Character"
               className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
             >
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
                   <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                    Learning Profile
+                    Learning &amp; Character
                   </h1>
                   <p className="mt-0.5 text-sm text-slate-600">
-                    How {student.firstName} approaches new chemical ideas and lab work
+                    Daily inquiry, assignment discipline, classroom adab, and lab collaboration at {SCHOOL_NAME}
                   </p>
                 </div>
-                <div className="rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-2.5 sm:text-right">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-teal-800">
-                    Archetype
-                  </div>
-                  <div className="text-base font-bold text-slate-900">
-                    {archetype.label}
-                  </div>
+                <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600">
+                  {([1, 2, 3, 4] as HabitLevel[]).map((lvl) => (
+                    <span key={lvl} className="inline-flex items-center gap-1.5">
+                      <span
+                        className={`inline-block h-2.5 w-2.5 rounded-xs ${getTileStyle(lvl).barActive}`}
+                      />
+                      {HABIT_LABELS[lvl]}
+                    </span>
+                  ))}
                 </div>
               </div>
 
-              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {SPECTRUM_AXES.map((axis, idx) => {
-                  const val = student.spectrum[axis.key];
-                  const percent = ((val - 1) / 4) * 80 + 10;
+              <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                {HABIT_CRITERIA.map((criterion, idx) => {
+                  const level = (student.learningCharacter?.[criterion.id] ?? 3) as HabitLevel;
+                  const style = getTileStyle(level);
                   return (
                     <div
-                      key={axis.key}
+                      key={criterion.id}
                       style={{ animationDelay: `${idx * 65}ms` }}
-                      className="animate-item-reveal rounded-xl border border-slate-200 bg-slate-50 px-4 py-4"
+                      className={`animate-item-reveal flex flex-col justify-between rounded-xl border p-4 ${style.card}`}
                     >
-                      <div className="flex items-center justify-between text-sm font-semibold">
-                        <span className={val <= 2 ? 'text-teal-800' : 'text-slate-700'}>
-                          {axis.leftLabel}
-                        </span>
-                        <span className={val >= 4 ? 'text-teal-800' : 'text-slate-700'}>
-                          {axis.rightLabel}
-                        </span>
-                      </div>
-                      <div
-                        className="relative mt-3 flex h-3.5 items-center"
-                        role="img"
-                        aria-label={`${axis.leftLabel} to ${axis.rightLabel}: ${val} out of 5`}
-                      >
-                        <div className="h-2 w-full rounded-full bg-slate-200" />
-                        {[10, 30, 50, 70, 90].map((pos) => (
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-baseline gap-2">
+                            <span className="text-xs font-semibold tabular-nums text-slate-500">
+                              0{idx + 1}
+                            </span>
+                            <h2 className="text-base font-semibold text-slate-900">
+                              {criterion.label}
+                            </h2>
+                          </div>
                           <span
-                            key={pos}
-                            className="absolute h-2.5 w-0.5 -translate-x-1/2 bg-slate-300"
-                            style={{ left: `${pos}%` }}
+                            className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold ${style.badge}`}
+                          >
+                            {HABIT_LABELS[level]}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                          {criterion.description}
+                        </p>
+                      </div>
+
+                      <div className="mt-3.5 grid grid-cols-4 gap-1.5">
+                        {([1, 2, 3, 4] as HabitLevel[]).map((seg) => (
+                          <div
+                            key={seg}
+                            className={`h-2 rounded-xs ${
+                              seg <= level ? style.barActive : 'bg-slate-200'
+                            }`}
                           />
                         ))}
-                        <span
-                          className="absolute h-4 w-4 -translate-x-1/2 rounded-full border-2 border-white bg-teal-700 shadow-xs"
-                          style={{ left: `${percent}%` }}
-                        />
                       </div>
                     </div>
                   );
                 })}
               </div>
 
-              <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5">
-                <p className="text-base font-medium leading-snug text-slate-900">
-                  {copy.learningHeadline}
-                </p>
-              </div>
-            </section>
-          )}
-
-          {/* SLIDE 4: Character & Dispositions */}
-          {slide === 3 && (
-            <section
-              aria-label="Character and Dispositions"
-              className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
-            >
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                Character &amp; Dispositions
-              </h1>
-              <p className="mt-0.5 text-sm text-slate-600">
-                Daily adab, lab amanah, and classroom habits at {SCHOOL_NAME}
-              </p>
-
-              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div
-                  className="animate-item-reveal rounded-xl border border-teal-200 bg-teal-50/50 p-5"
-                  style={{ animationDelay: '60ms' }}
-                >
-                  <div className="text-xs font-semibold uppercase tracking-wide text-teal-800">
-                    Observed Strengths
-                  </div>
-                  <ul className="mt-3 space-y-2.5">
-                    {strengths.map((item) => (
-                      <li
-                        key={item.id}
-                        className="flex items-center gap-2.5 text-base font-semibold text-slate-900"
-                      >
-                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-700 text-white">
-                          <CheckIcon className="h-3.5 w-3.5" />
-                        </span>
-                        {item.label}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div
-                  className="animate-item-reveal rounded-xl border border-amber-300 bg-amber-50/50 p-5"
-                  style={{ animationDelay: '130ms' }}
-                >
-                  <div className="text-xs font-semibold uppercase tracking-wide text-amber-900">
-                    Next Growth Disposition
-                  </div>
-                  <div className="mt-3 text-lg font-bold text-slate-900">
-                    {growth.label}
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-700">
-                    Building this habit this semester will carry {student.firstName}’s daily strengths into even stronger independence.
-                  </p>
-                </div>
-              </div>
-
               <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 px-5 py-4">
                 <p className="text-base font-medium leading-relaxed text-slate-900">
-                  {copy.characterHeadline}
+                  {copy.learningCharacterHeadline}
                 </p>
               </div>
             </section>
           )}
 
-          {/* SLIDE 5: Key Takeaway & Partnership */}
-          {slide === 4 && (
+          {/* SLIDE 4: Key Takeaway & Partnership */}
+          {slide === 3 && (
             <section
               aria-label="Key Takeaway and Boarding Partnership"
               className="rounded-2xl border border-teal-200 bg-white p-6 sm:p-8"

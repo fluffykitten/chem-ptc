@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { DEFAULT_UNITS } from '../data/presets';
-import { ChemistryUnit } from '../types/chemistry';
+import { DEFAULT_UNITS_BY_GRADE, GRADE_LEVELS } from '../data/presets';
+import { ChemistryUnit, GradeLevel } from '../types/chemistry';
 import { CloseIcon, PlusIcon, TrashIcon } from './Icons';
 
 interface UnitsModalProps {
@@ -16,6 +16,7 @@ export const UnitsModal: React.FC<UnitsModalProps> = ({
   onClose,
   onSaveUnits,
 }) => {
+  const [activeGrade, setActiveGrade] = useState<GradeLevel>('10');
   const [draftUnits, setDraftUnits] = useState<ChemistryUnit[]>(units);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,51 +38,62 @@ export const UnitsModal: React.FC<UnitsModalProps> = ({
 
   if (!isOpen) return null;
 
+  const gradeUnits = draftUnits.filter((u) => u.gradeLevel === activeGrade);
+
   const handleAddUnit = () => {
-    const nextNum = draftUnits.length + 1;
+    const nextNum = gradeUnits.length + 1;
     setDraftUnits([
       ...draftUnits,
       {
-        id: `unit-${Date.now()}`,
+        id: `g${activeGrade}-unit-${Date.now()}`,
+        gradeLevel: activeGrade,
         atomicNumber: nextNum,
         symbol: `U${nextNum}`,
         name: 'New Chemistry Unit',
         focusArea: 'Key concepts and lab skills',
       },
     ]);
+    setError(null);
   };
 
-  const handleUpdate = (
-    index: number,
-    patch: Partial<ChemistryUnit>
-  ) => {
+  const handleUpdate = (id: string, patch: Partial<ChemistryUnit>) => {
     setDraftUnits((prev) =>
-      prev.map((u, idx) => (idx === index ? { ...u, ...patch } : u))
+      prev.map((u) => (u.id === id ? { ...u, ...patch } : u))
     );
   };
 
-  const handleRemove = (index: number) => {
-    if (draftUnits.length <= 1) {
-      setError('Keep at least one chemistry unit on student profiles.');
+  const handleRemove = (id: string) => {
+    if (gradeUnits.length <= 1) {
+      setError(`Keep at least one chemistry unit for Grade ${activeGrade}.`);
       return;
     }
     setError(null);
-    setDraftUnits((prev) =>
-      prev
-        .filter((_, idx) => idx !== index)
-        .map((u, idx) => ({ ...u, atomicNumber: idx + 1 }))
-    );
+    setDraftUnits((prev) => prev.filter((u) => u.id !== id));
+  };
+
+  const handleRestoreGradeDefaults = () => {
+    setError(null);
+    const otherGrades = draftUnits.filter((u) => u.gradeLevel !== activeGrade);
+    const restored = DEFAULT_UNITS_BY_GRADE[activeGrade].map((u) => ({ ...u }));
+    setDraftUnits([...otherGrades, ...restored]);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = draftUnits.map((u, idx) => ({
-      ...u,
-      atomicNumber: idx + 1,
-      symbol: u.symbol.trim().slice(0, 3) || `U${idx + 1}`,
-      name: u.name.trim() || `Unit ${idx + 1}`,
-      focusArea: u.focusArea.trim() || 'Core unit concepts',
-    }));
+    const cleaned: ChemistryUnit[] = [];
+    for (const grade of GRADE_LEVELS) {
+      const list = draftUnits.filter((u) => u.gradeLevel === grade.id);
+      list.forEach((u, idx) => {
+        cleaned.push({
+          ...u,
+          gradeLevel: grade.id,
+          atomicNumber: idx + 1,
+          symbol: u.symbol.trim().slice(0, 3) || `U${idx + 1}`,
+          name: u.name.trim() || `Unit ${idx + 1}`,
+          focusArea: u.focusArea.trim() || 'Core unit concepts',
+        });
+      });
+    }
     await onSaveUnits(cleaned);
     onClose();
   };
@@ -103,10 +115,10 @@ export const UnitsModal: React.FC<UnitsModalProps> = ({
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
           <div>
             <h2 id="units-modal-title" className="text-lg font-semibold text-slate-900">
-              Customize Chemistry Units
+              Customize Chemistry Units by Grade
             </h2>
             <p className="text-xs text-slate-600">
-              Edit unit names, periodic symbols, and focus areas shown on every profile.
+              Edit Cambridge IGCSE, AS Level, and A2 Level unit names, symbols, and focus areas.
             </p>
           </div>
           <button
@@ -117,6 +129,36 @@ export const UnitsModal: React.FC<UnitsModalProps> = ({
           >
             <CloseIcon className="h-5 w-5" />
           </button>
+        </div>
+
+        {/* Grade tabs */}
+        <div
+          className="flex gap-2 border-b border-slate-200 bg-slate-50 px-6 py-2.5"
+          role="tablist"
+          aria-label="Select grade level"
+        >
+          {GRADE_LEVELS.map((grade) => {
+            const active = activeGrade === grade.id;
+            return (
+              <button
+                key={grade.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setActiveGrade(grade.id);
+                  setError(null);
+                }}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'bg-teal-700 text-white'
+                    : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {grade.label} ({grade.track})
+              </button>
+            );
+          })}
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
@@ -130,7 +172,7 @@ export const UnitsModal: React.FC<UnitsModalProps> = ({
               </div>
             )}
 
-            {draftUnits.map((unit, idx) => (
+            {gradeUnits.map((unit) => (
               <div
                 key={unit.id}
                 className="grid grid-cols-1 gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-12 sm:items-center"
@@ -147,7 +189,7 @@ export const UnitsModal: React.FC<UnitsModalProps> = ({
                     type="text"
                     maxLength={3}
                     value={unit.symbol}
-                    onChange={(e) => handleUpdate(idx, { symbol: e.target.value })}
+                    onChange={(e) => handleUpdate(unit.id, { symbol: e.target.value })}
                     className="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold text-teal-800 focus:border-teal-700 focus:outline-none"
                   />
                 </div>
@@ -163,7 +205,7 @@ export const UnitsModal: React.FC<UnitsModalProps> = ({
                     id={`unit-name-${unit.id}`}
                     type="text"
                     value={unit.name}
-                    onChange={(e) => handleUpdate(idx, { name: e.target.value })}
+                    onChange={(e) => handleUpdate(unit.id, { name: e.target.value })}
                     className="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-none"
                   />
                 </div>
@@ -179,7 +221,7 @@ export const UnitsModal: React.FC<UnitsModalProps> = ({
                     id={`unit-focus-${unit.id}`}
                     type="text"
                     value={unit.focusArea}
-                    onChange={(e) => handleUpdate(idx, { focusArea: e.target.value })}
+                    onChange={(e) => handleUpdate(unit.id, { focusArea: e.target.value })}
                     className="mt-0.5 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700 focus:border-teal-700 focus:outline-none"
                   />
                 </div>
@@ -187,7 +229,7 @@ export const UnitsModal: React.FC<UnitsModalProps> = ({
                 <div className="flex justify-end sm:col-span-1 sm:pt-4">
                   <button
                     type="button"
-                    onClick={() => handleRemove(idx)}
+                    onClick={() => handleRemove(unit.id)}
                     aria-label={`Remove ${unit.name}`}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 hover:text-red-700"
                   >
@@ -204,14 +246,14 @@ export const UnitsModal: React.FC<UnitsModalProps> = ({
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
                 <PlusIcon className="h-4 w-4" />
-                Add Unit
+                Add Grade {activeGrade} Unit
               </button>
               <button
                 type="button"
-                onClick={() => setDraftUnits(DEFAULT_UNITS.map((u) => ({ ...u })))}
+                onClick={handleRestoreGradeDefaults}
                 className="text-xs font-medium text-slate-600 underline hover:text-slate-900"
               >
-                Restore 6 default chemistry units
+                Restore default Grade {activeGrade} Cambridge units
               </button>
             </div>
           </div>
@@ -228,7 +270,7 @@ export const UnitsModal: React.FC<UnitsModalProps> = ({
               type="submit"
               className="min-h-[40px] rounded-lg bg-teal-700 px-5 py-2 text-sm font-medium text-white hover:bg-teal-800"
             >
-              Save Units
+              Save All Grades
             </button>
           </div>
         </form>

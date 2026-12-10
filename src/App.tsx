@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AcademicMasterySection } from './components/AcademicMasterySection';
-import { CharacterSection } from './components/CharacterSection';
 import { CsvModal } from './components/CsvModal';
 import {
   CheckIcon,
   CsvTableIcon,
-  FlaskHexIcon,
   MenuIcon,
   PlusIcon,
   PresentIcon,
   SlidersIcon,
 } from './components/Icons';
-import { LearningProfileSection } from './components/LearningProfileSection';
+import { LearningCharacterSection } from './components/LearningCharacterSection';
 import { PresentationDeck } from './components/PresentationDeck';
 import { QuickPrepDrawer } from './components/QuickPrepDrawer';
 import { RosterSidebar } from './components/RosterSidebar';
@@ -31,6 +29,8 @@ import {
 import {
   ChemistryUnit,
   FollowUpItem,
+  HabitCriterionId,
+  HabitLevel,
   MasteryLevel,
   StudentProfile,
 } from './types/chemistry';
@@ -115,10 +115,18 @@ export function App() {
     [students, selectedId]
   );
 
+  const selectedStudentUnits = useMemo(
+    () =>
+      selectedStudent
+        ? units.filter((u) => u.gradeLevel === selectedStudent.gradeLevel)
+        : [],
+    [units, selectedStudent]
+  );
+
   const generatedCopy = useMemo(() => {
     if (!selectedStudent) return null;
-    return generateStudentNarrative(selectedStudent, units);
-  }, [selectedStudent, units]);
+    return generateStudentNarrative(selectedStudent, selectedStudentUnits);
+  }, [selectedStudent, selectedStudentUnits]);
 
   const upsertStudent = async (updated: StudentProfile) => {
     setStudents((prev) => {
@@ -161,6 +169,21 @@ export function App() {
       unitMastery: {
         ...selectedStudent.unitMastery,
         [unitId]: level,
+      },
+      updatedAt: Date.now(),
+    });
+  };
+
+  const handleQuickHabitChange = async (
+    criterionId: HabitCriterionId,
+    level: HabitLevel
+  ) => {
+    if (!selectedStudent) return;
+    await upsertStudent({
+      ...selectedStudent,
+      learningCharacter: {
+        ...selectedStudent.learningCharacter,
+        [criterionId]: level,
       },
       updatedAt: Date.now(),
     });
@@ -219,9 +242,11 @@ export function App() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F6F8F9] p-6">
         <div className="flex flex-col items-center gap-3 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-700 text-white">
-            <FlaskHexIcon className="h-6 w-6" />
-          </div>
+          <img
+            src="/icm-logo.png"
+            alt="Sekolah Insan Cendekia Madani"
+            className="h-12 w-auto object-contain"
+          />
           <h1 className="text-base font-semibold text-slate-900">
             Loading ChemPTC Booth Workspace
           </h1>
@@ -258,7 +283,7 @@ export function App() {
     return (
       <PresentationDeck
         student={selectedStudent}
-        units={units}
+        units={selectedStudentUnits}
         copy={generatedCopy}
         onExit={() => setIsPresentation(false)}
       />
@@ -308,9 +333,11 @@ export function App() {
             )}
 
             {isPresentation && (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white">
-                <FlaskHexIcon className="h-5 w-5" />
-              </div>
+              <img
+                src="/icm-logo.png"
+                alt="Sekolah Insan Cendekia Madani"
+                className="h-8 w-auto shrink-0 object-contain"
+              />
             )}
 
             {selectedStudent ? (
@@ -391,9 +418,11 @@ export function App() {
         <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 lg:px-8">
           {!selectedStudent || !generatedCopy ? (
             <div className="mx-auto mt-10 max-w-lg rounded-xl border border-slate-200 bg-white p-8 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-800">
-                <FlaskHexIcon className="h-6 w-6" />
-              </div>
+              <img
+                src="/icm-logo.png"
+                alt="Sekolah Insan Cendekia Madani"
+                className="mx-auto h-10 w-auto object-contain"
+              />
               <h2 className="mt-4 text-lg font-semibold text-slate-900">
                 Your chemistry roster is empty
               </h2>
@@ -430,25 +459,21 @@ export function App() {
             >
               <AcademicMasterySection
                 student={selectedStudent}
-                units={units}
+                units={selectedStudentUnits}
                 summaryText={generatedCopy.academicSummary}
                 isPresentation={isPresentation}
                 onEditMasteryQuick={handleQuickMasteryChange}
               />
 
-              <LearningProfileSection
+              <LearningCharacterSection
                 student={selectedStudent}
-                summaryText={generatedCopy.learningSummary}
-              />
-
-              <CharacterSection
-                student={selectedStudent}
-                narrativeText={generatedCopy.characterNarrative}
+                summaryText={generatedCopy.learningCharacterSummary}
                 isPresentation={isPresentation}
                 hasCustomOverride={Boolean(
-                  selectedStudent.customOverrides?.characterNarrative?.trim()
+                  selectedStudent.customOverrides?.learningCharacterSummary?.trim()
                 )}
                 onShufflePhrasing={handleShufflePhrasing}
+                onEditHabitQuick={handleQuickHabitChange}
               />
 
               <TakeawaySection

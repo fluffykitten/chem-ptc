@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import {
-  GROWTH_DISPOSITIONS,
-  LEARNER_ARCHETYPES,
+  GRADE_LEVELS,
+  HABIT_CRITERIA,
+  HABIT_LABELS,
   MASTERY_LABELS,
-  SPECTRUM_AXES,
-  STRENGTH_DISPOSITIONS,
+  inferGradeLevel,
 } from '../data/presets';
 import { generateStudentNarrative } from '../engine/narrativeEngine';
 import {
-  ArchetypeId,
   ChemistryUnit,
+  GradeLevel,
+  HabitLevel,
   MasteryLevel,
   Pronouns,
   StudentProfile,
@@ -26,26 +27,27 @@ interface QuickPrepDrawerProps {
 }
 
 function createBlankStudent(units: ChemistryUnit[]): StudentProfile {
+  const defaultGrade: GradeLevel = '10';
   const unitMastery: Record<string, MasteryLevel> = {};
   for (const unit of units) {
-    unitMastery[unit.id] = 3;
+    if (unit.gradeLevel === defaultGrade) {
+      unitMastery[unit.id] = 3;
+    }
   }
   return {
     id: `stu-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     firstName: '',
     lastName: '',
+    gradeLevel: defaultGrade,
     period: '10A',
     pronouns: 'they/them',
     unitMastery,
-    archetypeId: 'hands-on-investigator',
-    spectrum: {
-      handsOnVsTheoretical: 3,
-      conceptualVsQuantitative: 3,
-      independentVsCollaborative: 3,
-      methodicalVsExploratory: 3,
+    learningCharacter: {
+      curiosity: 3,
+      discipline: 3,
+      conduct: 3,
+      collaboration: 3,
     },
-    strengthIds: ['lab-curiosity', 'collaborative-leadership'],
-    growthId: 'show-work-steps',
     variantSeed: Math.floor(Math.random() * 100),
     teacherNotes: '',
     followUps: [],
@@ -95,32 +97,11 @@ export const QuickPrepDrawer: React.FC<QuickPrepDrawerProps> = ({
   if (!isOpen) return null;
 
   const isEditing = Boolean(initialStudent);
+  const gradeUnits = units.filter((u) => u.gradeLevel === draft.gradeLevel);
   const autoPreview = generateStudentNarrative(
     { ...draft, customOverrides: undefined },
-    units
+    gradeUnits
   );
-
-  const toggleStrength = (id: string) => {
-    setDraft((prev) => {
-      const exists = prev.strengthIds.includes(id);
-      if (exists) {
-        return {
-          ...prev,
-          strengthIds: prev.strengthIds.filter((s) => s !== id),
-        };
-      }
-      if (prev.strengthIds.length >= 3) {
-        return {
-          ...prev,
-          strengthIds: [...prev.strengthIds.slice(1), id],
-        };
-      }
-      return {
-        ...prev,
-        strengthIds: [...prev.strengthIds, id],
-      };
-    });
-  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -131,8 +112,8 @@ export const QuickPrepDrawer: React.FC<QuickPrepDrawerProps> = ({
     const cleanedOverrides = draft.customOverrides
       ? {
           academicSummary: draft.customOverrides.academicSummary?.trim() || undefined,
-          learningSummary: draft.customOverrides.learningSummary?.trim() || undefined,
-          characterNarrative: draft.customOverrides.characterNarrative?.trim() || undefined,
+          learningCharacterSummary:
+            draft.customOverrides.learningCharacterSummary?.trim() || undefined,
           parentTip: draft.customOverrides.parentTip?.trim() || undefined,
           studentActions: draft.customOverrides.studentActions?.filter((a) =>
             a.trim()
@@ -175,7 +156,7 @@ export const QuickPrepDrawer: React.FC<QuickPrepDrawerProps> = ({
                 : 'Add New Student Profile'}
             </h2>
             <p className="text-xs text-slate-600">
-              Select mastery levels, archetype, and traits. Prose updates automatically.
+              Select unit mastery and Learning &amp; Character ratings. Narrative prose updates automatically.
             </p>
           </div>
           <button
@@ -254,10 +235,49 @@ export const QuickPrepDrawer: React.FC<QuickPrepDrawerProps> = ({
                     id="qp-period"
                     type="text"
                     value={draft.period}
-                    onChange={(e) => setDraft({ ...draft, period: e.target.value })}
+                    onChange={(e) => {
+                      const nextPeriod = e.target.value;
+                      const trimmed = nextPeriod.trim();
+                      const shouldInfer =
+                        trimmed.startsWith('10') ||
+                        trimmed.startsWith('11') ||
+                        trimmed.startsWith('12');
+                      setDraft({
+                        ...draft,
+                        period: nextPeriod,
+                        gradeLevel: shouldInfer
+                          ? inferGradeLevel(nextPeriod)
+                          : draft.gradeLevel,
+                      });
+                    }}
                     placeholder="10A"
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none"
                   />
+                </div>
+                <div>
+                  <label
+                    htmlFor="qp-grade-level"
+                    className="block text-xs font-medium text-slate-700"
+                  >
+                    Grade Level (Curriculum)
+                  </label>
+                  <select
+                    id="qp-grade-level"
+                    value={draft.gradeLevel}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        gradeLevel: e.target.value as GradeLevel,
+                      })
+                    }
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none"
+                  >
+                    {GRADE_LEVELS.map((grade) => (
+                      <option key={grade.id} value={grade.id}>
+                        {grade.label} ({grade.track})
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label
@@ -285,10 +305,10 @@ export const QuickPrepDrawer: React.FC<QuickPrepDrawerProps> = ({
             {/* Unit Mastery */}
             <fieldset className="space-y-3 border-t border-slate-200 pt-5">
               <legend className="text-sm font-semibold text-slate-900">
-                Unit Mastery Levels (No numeric grades shown)
+                Grade {draft.gradeLevel} Unit Mastery Levels (No numeric grades shown)
               </legend>
               <div className="space-y-2.5">
-                {units.map((unit) => {
+                {gradeUnits.map((unit) => {
                   const current = (draft.unitMastery[unit.id] ?? 2) as MasteryLevel;
                   return (
                     <div
@@ -330,123 +350,58 @@ export const QuickPrepDrawer: React.FC<QuickPrepDrawerProps> = ({
               </div>
             </fieldset>
 
-            {/* Learner Archetype & Spectrum */}
+            {/* Learning & Character */}
             <fieldset className="space-y-3 border-t border-slate-200 pt-5">
               <legend className="text-sm font-semibold text-slate-900">
-                Learning Profile
+                Learning &amp; Character
               </legend>
-              <div>
-                <label
-                  htmlFor="qp-archetype"
-                  className="block text-xs font-medium text-slate-700"
-                >
-                  Chemistry Learner Archetype
-                </label>
-                <select
-                  id="qp-archetype"
-                  value={draft.archetypeId}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      archetypeId: e.target.value as ArchetypeId,
-                    })
-                  }
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none"
-                >
-                  {LEARNER_ARCHETYPES.map((arch) => (
-                    <option key={arch.id} value={arch.id}>
-                      {arch.label}: {arch.shortTagline}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {SPECTRUM_AXES.map((axis) => {
-                  const val = draft.spectrum[axis.key];
+              <div className="space-y-2.5">
+                {HABIT_CRITERIA.map((criterion) => {
+                  const current = (draft.learningCharacter?.[criterion.id] ?? 3) as HabitLevel;
                   return (
                     <div
-                      key={axis.key}
-                      className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5"
+                      key={criterion.id}
+                      className="rounded-lg border border-slate-200 bg-slate-50/60 p-3"
                     >
-                      <div className="flex justify-between text-xs font-medium text-slate-700">
-                        <span>{axis.leftLabel}</span>
-                        <span>{axis.rightLabel}</span>
+                      <div className="text-sm font-medium text-slate-900">
+                        {criterion.label}
                       </div>
-                      <input
-                        type="range"
-                        min={1}
-                        max={5}
-                        step={1}
-                        aria-label={`${axis.leftLabel} to ${axis.rightLabel}`}
-                        value={val}
-                        onChange={(e) =>
-                          setDraft({
-                            ...draft,
-                            spectrum: {
-                              ...draft.spectrum,
-                              [axis.key]: Number(e.target.value),
-                            },
-                          })
-                        }
-                        className="mt-2 w-full accent-teal-700"
-                      />
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        {criterion.description}
+                      </p>
+                      <div
+                        className="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+                        role="group"
+                        aria-label={criterion.label}
+                      >
+                        {([1, 2, 3, 4] as HabitLevel[]).map((lvl) => (
+                          <button
+                            key={lvl}
+                            type="button"
+                            onClick={() =>
+                              setDraft({
+                                ...draft,
+                                learningCharacter: {
+                                  ...draft.learningCharacter,
+                                  [criterion.id]: lvl,
+                                },
+                              })
+                            }
+                            className={`min-h-[34px] rounded-md px-2 py-1 text-xs font-medium transition-colors ${
+                              current === lvl
+                                ? lvl === 1
+                                  ? 'bg-amber-600 text-white'
+                                  : 'bg-teal-700 text-white'
+                                : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                            }`}
+                          >
+                            {HABIT_LABELS[lvl]}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   );
                 })}
-              </div>
-            </fieldset>
-
-            {/* Dispositions */}
-            <fieldset className="space-y-3 border-t border-slate-200 pt-5">
-              <legend className="text-sm font-semibold text-slate-900">
-                Character &amp; Dispositions
-              </legend>
-              <div>
-                <div className="text-xs font-medium text-slate-700">
-                  Core Strengths (pick 2 to 3)
-                </div>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {STRENGTH_DISPOSITIONS.map((item) => {
-                    const selected = draft.strengthIds.includes(item.id);
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => toggleStrength(item.id)}
-                        aria-pressed={selected}
-                        className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                          selected
-                            ? 'border-teal-700 bg-teal-700 text-white'
-                            : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                        }`}
-                      >
-                        {item.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="qp-growth"
-                  className="block text-xs font-medium text-slate-700"
-                >
-                  Primary Growth Disposition (drives Key Takeaway suggestions)
-                </label>
-                <select
-                  id="qp-growth"
-                  value={draft.growthId}
-                  onChange={(e) => setDraft({ ...draft, growthId: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none"
-                >
-                  {GROWTH_DISPOSITIONS.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.label}
-                    </option>
-                  ))}
-                </select>
               </div>
             </fieldset>
 
@@ -498,50 +453,25 @@ export const QuickPrepDrawer: React.FC<QuickPrepDrawerProps> = ({
 
                 <div>
                   <label
-                    htmlFor="qp-override-learning"
+                    htmlFor="qp-override-learning-character"
                     className="block text-xs font-medium text-slate-700"
                   >
-                    Learning Profile Insight
+                    Learning &amp; Character Summary
                   </label>
                   <textarea
-                    id="qp-override-learning"
-                    rows={2}
-                    value={draft.customOverrides?.learningSummary ?? ''}
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        customOverrides: {
-                          ...draft.customOverrides,
-                          learningSummary: e.target.value,
-                        },
-                      })
-                    }
-                    placeholder={autoPreview.learningSummary}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="qp-override-character"
-                    className="block text-xs font-medium text-slate-700"
-                  >
-                    Character &amp; Dispositions Narrative
-                  </label>
-                  <textarea
-                    id="qp-override-character"
+                    id="qp-override-learning-character"
                     rows={3}
-                    value={draft.customOverrides?.characterNarrative ?? ''}
+                    value={draft.customOverrides?.learningCharacterSummary ?? ''}
                     onChange={(e) =>
                       setDraft({
                         ...draft,
                         customOverrides: {
                           ...draft.customOverrides,
-                          characterNarrative: e.target.value,
+                          learningCharacterSummary: e.target.value,
                         },
                       })
                     }
-                    placeholder={autoPreview.characterNarrative}
+                    placeholder={autoPreview.learningCharacterSummary}
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none"
                   />
                 </div>
@@ -576,7 +506,7 @@ export const QuickPrepDrawer: React.FC<QuickPrepDrawerProps> = ({
                     htmlFor="qp-override-parent-tip"
                     className="block text-xs font-medium text-slate-700"
                   >
-                    How Parents Can Help Tip
+                    Parent &amp; Family Support Tip
                   </label>
                   <textarea
                     id="qp-override-parent-tip"

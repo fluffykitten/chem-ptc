@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChemistryUnit, StudentProfile } from '../types/chemistry';
+import { GRADE_LEVELS } from '../data/presets';
+import { ChemistryUnit, GradeLevel, StudentProfile } from '../types/chemistry';
 import {
   downloadCsvTemplate,
   exportJsonBackup,
@@ -27,6 +28,7 @@ export const CsvModal: React.FC<CsvModalProps> = ({
   onImportStudents,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [templateGrade, setTemplateGrade] = useState<GradeLevel>('10');
   const [importMode, setImportMode] = useState<'merge' | 'replace'>('merge');
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
@@ -133,17 +135,31 @@ export const CsvModal: React.FC<CsvModalProps> = ({
                   1. Download CSV Template
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-600">
-                  Includes columns for Name, Class, Archetype, Traits, Spectrum (1 to 5), and your current units ({units.map((u) => u.symbol).join(', ')}) scored 1 to 4.
+                  Columns for Name, Grade, Class, the 4 Learning &amp; Character criteria (1 to 4), and Grade {templateGrade} units ({units.filter((u) => u.gradeLevel === templateGrade).map((u) => u.symbol).join(', ')}) scored 1 to 4.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => downloadCsvTemplate(units)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
-              >
-                <DownloadIcon className="h-4 w-4 text-teal-700" />
-                Download Template
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Select grade level for CSV template"
+                  value={templateGrade}
+                  onChange={(e) => setTemplateGrade(e.target.value as GradeLevel)}
+                  className="min-h-[38px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-teal-700 focus:outline-none"
+                >
+                  {GRADE_LEVELS.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.label} ({g.track})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => downloadCsvTemplate(units, templateGrade)}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                >
+                  <DownloadIcon className="h-4 w-4 text-teal-700" />
+                  Download Template
+                </button>
+              </div>
             </div>
           </div>
 

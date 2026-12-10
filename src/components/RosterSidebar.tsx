@@ -1,12 +1,11 @@
 import React from 'react';
-import { LEARNER_ARCHETYPES } from '../data/presets';
-import { StudentProfile } from '../types/chemistry';
+import { HABIT_CRITERIA } from '../data/presets';
+import { HabitLevel, StudentProfile } from '../types/chemistry';
 import {
   AtomSettingsIcon,
   CheckIcon,
   CloseIcon,
   CsvTableIcon,
-  FlaskHexIcon,
   PlusIcon,
   SearchIcon,
 } from './Icons';
@@ -75,25 +74,22 @@ export const RosterSidebar: React.FC<RosterSidebarProps> = ({
       className="flex h-full w-full flex-col border-r border-slate-200 bg-white"
     >
       {/* Brand header */}
-      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-700 text-white">
-            <FlaskHexIcon className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="text-sm font-semibold tracking-tight text-slate-900">
-              ChemPTC
-            </div>
-            <div className="text-xs text-slate-600">
-              {completedCount} of {students.length} completed
-            </div>
+      <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3.5">
+        <div className="min-w-0">
+          <img
+            src="/icm-logo.png"
+            alt="Sekolah Insan Cendekia Madani"
+            className="h-8 w-auto max-w-[190px] object-contain"
+          />
+          <div className="mt-1 text-xs text-slate-600">
+            ChemPTC · {completedCount} of {students.length} completed
           </div>
         </div>
         <button
           type="button"
           onClick={onCloseMobile}
           aria-label="Close roster drawer"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
         >
           <CloseIcon className="h-5 w-5" />
         </button>
@@ -208,9 +204,15 @@ export const RosterSidebar: React.FC<RosterSidebarProps> = ({
           <ul className="space-y-1">
             {filtered.map((student) => {
               const isSelected = student.id === selectedId;
-              const archetype = LEARNER_ARCHETYPES.find(
-                (a) => a.id === student.archetypeId
-              );
+              const lowestHabit = HABIT_CRITERIA.map((criterion, idx) => ({
+                criterion,
+                level: (student.learningCharacter?.[criterion.id] ?? 3) as HabitLevel,
+                idx,
+              })).sort((a, b) => a.level - b.level || a.idx - b.idx)[0];
+              const habitSummary =
+                lowestHabit && lowestHabit.level <= 2
+                  ? `Focus: ${lowestHabit.criterion.shortLabel}`
+                  : 'Strong habits';
               return (
                 <li key={student.id}>
                   <button
@@ -242,7 +244,7 @@ export const RosterSidebar: React.FC<RosterSidebarProps> = ({
                         )}
                       </div>
                       <div className="mt-0.5 truncate text-xs text-slate-600">
-                        {student.period} · {archetype?.label ?? 'Chemistry Learner'}
+                        {student.period} · {habitSummary}
                       </div>
                     </div>
                     {student.conferenceCompleted && (

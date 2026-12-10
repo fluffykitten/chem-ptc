@@ -1,13 +1,26 @@
 import {
-  ArchetypeDefinition,
   ChemistryUnit,
-  DispositionOption,
-  GrowthDispositionOption,
+  GradeLevel,
+  HabitCriterionDefinition,
+  HabitLevel,
   MasteryLevel,
   StudentProfile,
 } from '../types/chemistry';
 
 export const SCHOOL_NAME = 'Sekolah Insan Cendekia Madani';
+
+export const GRADE_LEVELS: { id: GradeLevel; label: string; track: string }[] = [
+  { id: '10', label: 'Grade 10', track: 'IGCSE' },
+  { id: '11', label: 'Grade 11', track: 'IGCSE' },
+  { id: '12', label: 'Grade 12', track: 'A2 Level' },
+];
+
+export function inferGradeLevel(period: string): GradeLevel {
+  const trimmed = period.trim();
+  if (/^12\b/.test(trimmed) || trimmed.startsWith('12')) return '12';
+  if (/^11\b/.test(trimmed) || trimmed.startsWith('11')) return '11';
+  return '10';
+}
 
 export const MASTERY_LABELS: Record<MasteryLevel, string> = {
   1: 'Emerging',
@@ -23,396 +36,303 @@ export const MASTERY_DESCRIPTIONS: Record<MasteryLevel, string> = {
   4: 'Extending models to unfamiliar problems and connecting big ideas',
 };
 
+export const HABIT_LABELS: Record<HabitLevel, string> = {
+  1: 'Needs Support',
+  2: 'Developing',
+  3: 'Consistent',
+  4: 'Exemplary',
+};
+
+export const HABIT_DESCRIPTIONS: Record<HabitLevel, string> = {
+  1: 'Requires frequent reminders and structured partnership between class and dorm',
+  2: 'Showing progress, though habits are not yet steady across every week',
+  3: 'Demonstrated reliably in day-to-day lessons and laboratory work',
+  4: 'Sets a positive example for peers with mature, self-directed consistency',
+};
+
+export const DEFAULT_UNITS_BY_GRADE: Record<GradeLevel, ChemistryUnit[]> = {
+  '10': [
+    {
+      id: 'g10-sm',
+      gradeLevel: '10',
+      atomicNumber: 1,
+      symbol: 'Sm',
+      name: 'States of Matter',
+      focusArea: 'Solids, liquids, gases, kinetic particle theory, and diffusion',
+    },
+    {
+      id: 'g10-ae',
+      gradeLevel: '10',
+      atomicNumber: 2,
+      symbol: 'Ae',
+      name: 'Atoms, Elements, and Compounds',
+      focusArea: 'Atomic structure, isotopes, and ionic, covalent, and metallic bonding',
+    },
+    {
+      id: 'g10-en',
+      gradeLevel: '10',
+      atomicNumber: 3,
+      symbol: 'En',
+      name: 'Chemistry of The Environment',
+      focusArea: 'Water treatment, air composition, pollutants, and climate chemistry',
+    },
+    {
+      id: 'g10-ed',
+      gradeLevel: '10',
+      atomicNumber: 4,
+      symbol: 'Ed',
+      name: 'Experimental Design',
+      focusArea: 'Apparatus, measurement, separation techniques, and testing purity',
+    },
+  ],
+  '11': [
+    {
+      id: 'g11-st',
+      gradeLevel: '11',
+      atomicNumber: 1,
+      symbol: 'St',
+      name: 'Stoichiometry',
+      focusArea: 'Formulae, balanced equations, relative masses, and mole calculations',
+    },
+    {
+      id: 'g11-el',
+      gradeLevel: '11',
+      atomicNumber: 2,
+      symbol: 'El',
+      name: 'Electrochemistry',
+      focusArea: 'Electrolysis of molten and aqueous compounds, and fuel cells',
+    },
+    {
+      id: 'g11-rx',
+      gradeLevel: '11',
+      atomicNumber: 3,
+      symbol: 'Rx',
+      name: 'Chemical Reactions',
+      focusArea: 'Rates of reaction, reversible reactions, equilibrium, and redox',
+    },
+  ],
+  '12': [
+    {
+      id: 'g12-th',
+      gradeLevel: '12',
+      atomicNumber: 1,
+      symbol: 'Th',
+      name: 'Chemical Energetics & Entropy',
+      focusArea: 'Born-Haber cycles, entropy, and Gibbs free energy',
+    },
+    {
+      id: 'g12-el',
+      gradeLevel: '12',
+      atomicNumber: 2,
+      symbol: 'El',
+      name: 'Electrochemistry',
+      focusArea: 'Standard electrode potentials, Nernst equation, and fuel cells',
+    },
+    {
+      id: 'g12-eq',
+      gradeLevel: '12',
+      atomicNumber: 3,
+      symbol: 'Eq',
+      name: 'Further Equilibria & Kinetics',
+      focusArea: 'Buffers, Ka/Ksp, rate equations, and reaction mechanisms',
+    },
+    {
+      id: 'g12-tr',
+      gradeLevel: '12',
+      atomicNumber: 4,
+      symbol: 'Tr',
+      name: 'Transition Elements',
+      focusArea: 'Ligand exchange, complex colors, and variable oxidation states',
+    },
+    {
+      id: 'g12-og',
+      gradeLevel: '12',
+      atomicNumber: 5,
+      symbol: 'Og',
+      name: 'A2 Organic Synthesis',
+      focusArea: 'Arenes, acyl chlorides, amino acids, and multi-step synthesis',
+    },
+    {
+      id: 'g12-an',
+      gradeLevel: '12',
+      atomicNumber: 6,
+      symbol: 'An',
+      name: 'Spectroscopy & Practical',
+      focusArea: '1H/13C NMR, chromatography, and independent investigation',
+    },
+  ],
+};
+
 export const DEFAULT_UNITS: ChemistryUnit[] = [
-  {
-    id: 'at',
-    atomicNumber: 1,
-    symbol: 'At',
-    name: 'Atomic Structure',
-    focusArea: 'Electron configuration and periodic trends',
-  },
-  {
-    id: 'bd',
-    atomicNumber: 2,
-    symbol: 'Bd',
-    name: 'Chemical Bonding',
-    focusArea: 'Molecular geometry and intermolecular forces',
-  },
-  {
-    id: 'st',
-    atomicNumber: 3,
-    symbol: 'St',
-    name: 'Stoichiometry',
-    focusArea: 'Mole ratios, limiting reactants, and yield',
-  },
-  {
-    id: 'th',
-    atomicNumber: 4,
-    symbol: 'Th',
-    name: 'Thermochemistry',
-    focusArea: 'Enthalpy, calorimetry, and reaction energy',
-  },
-  {
-    id: 'so',
-    atomicNumber: 5,
-    symbol: 'So',
-    name: 'Solutions & Equilibrium',
-    focusArea: 'Molarity, solubility, and dynamic balance',
-  },
-  {
-    id: 'lb',
-    atomicNumber: 6,
-    symbol: 'Lb',
-    name: 'Lab Inquiry',
-    focusArea: 'Experimental design, precision, and lab safety',
-  },
+  ...DEFAULT_UNITS_BY_GRADE['10'],
+  ...DEFAULT_UNITS_BY_GRADE['11'],
+  ...DEFAULT_UNITS_BY_GRADE['12'],
 ];
 
-export const LEARNER_ARCHETYPES: ArchetypeDefinition[] = [
+export const HABIT_CRITERIA: HabitCriterionDefinition[] = [
   {
-    id: 'hands-on-investigator',
-    label: 'Hands-On Investigator',
-    shortTagline: 'Clicks fastest when testing ideas at the lab bench',
+    id: 'curiosity',
+    label: 'Scientific Curiosity & Inquiry',
+    shortLabel: 'Curiosity & Inquiry',
     description:
-      'Builds understanding by observing real reactions, handling apparatus, and connecting physical evidence back to chemical models.',
-    classroomInsight: [
-      'Physical lab observations anchor abstract particle behavior for {firstName}, turning equations into concrete cause-and-effect.',
-      '{firstName} engages most deeply during bench experiments, where seeing color changes, precipitates, or temperature shifts makes concepts stick.',
-      'Starting from tangible lab phenomena helps {firstName} unlock the reasoning behind symbolic chemical equations.',
+      'Asking thoughtful "why" and "how" questions, engaging with demonstrations, and seeking understanding beyond rote formulas',
+    levelPhrases: {
+      4: [
+        '{firstName} brings lively scientific curiosity to class, regularly asking insightful "why" and "what if" questions that connect lab observations to particle behavior',
+        '{firstName} goes well beyond memorizing formulas, investigating how atomic principles explain unfamiliar chemical phenomena',
+        'During both demos and bench inquiry, {firstName} shows genuine wonder and asks thoughtful questions that enrich classroom discussion',
+      ],
+      3: [
+        '{firstName} asks relevant, clarifying questions when exploring new concepts and engages thoughtfully during demonstrations',
+        '{firstName} shows steady curiosity in class, working to understand the reasoning behind chemical reactions rather than just steps',
+        '{firstName} participates willingly in inquiry prompts and checks {possessive} understanding whenever an experiment yields an unexpected result',
+      ],
+      2: [
+        '{firstName} is beginning to ask questions during guided check-ins, though {subject} often wait{s} for prompts before digging into why a reaction behaves as it does',
+        '{firstName} follows core procedures reliably and can deepen {possessive} learning by asking more "why" questions when ideas feel abstract',
+        '{firstName} sometimes accepts equations at face value and would benefit from pausing to ask how particle models explain the outcome',
+      ],
+      1: [
+        '{firstName} rarely asks questions during lessons or labs, often staying silent even when a concept or problem setup feels unclear',
+        '{firstName} needs regular prompting to look beyond surface steps and voice curiosity or confusion early in a unit',
+        'Building the habit of asking at least one specific question during class or dorm study will help {firstName} unlock deeper understanding',
+      ],
+    },
+    growthActions: [
+      'Write down one "why" or "how" question during evening dorm study to ask during the next chemistry warm-up',
+      'Predict what will happen before each lab demonstration step and ask why if the observation surprises you',
+    ],
+    enrichmentActions: [
+      'Explore one real-world chemistry extension question from the unit enrichment folder each week',
+      'Lead a brief peer explanation during lab debriefs connecting measured data to particle behavior',
+    ],
+    parentTips: [
+      'On weekend calls, ask {firstName} what surprised {object} most in chemistry lately and encourage {object} to keep asking teachers "why" early.',
+      'Reassure {firstName} that asking thoughtful questions is a strength of a curious learner, and keep {object} in your du\'a as {subject} grow{s} in confidence.',
     ],
   },
   {
-    id: 'analytical-solver',
-    label: 'Analytical Problem-Solver',
-    shortTagline: 'Thrives on structured logic, ratios, and quantitative steps',
+    id: 'discipline',
+    label: 'Assignment & Deadline Discipline',
+    shortLabel: 'Assignment Discipline',
     description:
-      'Approaches chemistry systematically, breaking multi-step conversions and reaction relationships into clear, verifiable sequences.',
-    classroomInsight: [
-      '{firstName} shows strong momentum when problems have clear dimensional pathways and measurable relationships to track.',
-      'Step-by-step quantitative reasoning gives {firstName} confidence, especially when checking whether calculated values make physical sense.',
-      '{firstName} naturally looks for patterns in ratios, conservation laws, and balanced equations to verify answers.',
+      'Submitting homework, lab reports, and practice tasks on time with consistent completeness and care',
+    levelPhrases: {
+      4: [
+        '{firstName} submits homework, practice sets, and lab write-ups consistently on time with thorough, carefully checked work',
+        '{firstName} manages dorm study deadlines reliably, arriving to class with assignments complete and ready for feedback',
+        'Strong deadline discipline is a hallmark of {firstName}\'s routine, keeping {possessive} coursework organized and current across every unit',
+      ],
+      3: [
+        '{firstName} turns in almost all assignments and lab reports on schedule, showing steady follow-through on daily practice',
+        '{firstName} keeps up reliably with homework expectations and communicates responsibly if an assignment needs clarification',
+        '{firstName} demonstrates dependable task completion, submitting neat and complete work on time',
+      ],
+      2: [
+        '{firstName} completes most tasks, though occasional late submissions or rushed answers appear when dorm schedules get busy',
+        '{firstName} meets deadlines inconsistently on multi-day lab reports and would benefit from breaking work into smaller evening checkpoints',
+        '{firstName} sometimes turns in practice sets partially finished or close to the deadline, leaving less time to verify tricky steps',
+      ],
+      1: [
+        '{firstName} has missed or submitted several chemistry assignments late, creating avoidable gaps before quizzes and labs',
+        '{firstName} needs closer structure around tracking due dates and finishing evening practice tasks on time before morning class',
+        'Using a daily submission checklist during dorm study will help {firstName} turn assignments in consistently and stay on pace',
+      ],
+    },
+    growthActions: [
+      'Check the weekly chemistry deadline list every evening in the dorm and finish tasks at least one night before they are due',
+      'Verify completed homework and lab checklists with a study partner or dorm mentor before lights-out',
+    ],
+    enrichmentActions: [
+      'Keep your steady pacing ahead of deadlines so exam weeks leave room for calm conceptual review',
+      'Help a study partner organize lab report sections during evening dorm study blocks',
+    ],
+    parentTips: [
+      'During weekend calls, ask {firstName} how {possessive} weekly assignment tracker is going and affirm steady on-time submission habits.',
+      'Partner with us and {firstName}\'s dorm mentor by gently checking in on deadline routines, while keeping {object} encouraged in your du\'a.',
     ],
   },
   {
-    id: 'visual-synthesizer',
-    label: 'Visual Synthesizer',
-    shortTagline: 'Connects big ideas through diagrams and particle models',
+    id: 'conduct',
+    label: 'Classroom Conduct & Adab',
+    shortLabel: 'Conduct & Adab',
     description:
-      'Makes sense of invisible atomic interactions by sketching Lewis structures, energy diagrams, and molecular representations.',
-    classroomInsight: [
-      'Sketching particle-level models and energy profiles helps {firstName} bridge microscopic structure with observable properties.',
-      '{firstName} retains chemistry ideas best when concepts are mapped visually rather than memorized as isolated rules.',
-      'Diagrams, molecular models, and color-coded reaction pathways are where {firstName} turns complex topics into clear intuition.',
+      'Staying alert and rested in class, using respectful language with teachers and peers, and maintaining a positive learning posture',
+    levelPhrases: {
+      4: [
+        '{firstName} models exemplary classroom adab, staying attentive throughout lessons and speaking with warmth and respect to peers and teachers',
+        '{firstName} arrives well-rested, alert, and composed, setting a positive tone for focus and courteous dialogue in class',
+        'Respectful language, attentive posture, and sincere presence make {firstName} a role model in daily chemistry lessons',
+      ],
+      3: [
+        '{firstName} maintains respectful conduct and polite language in class, staying alert during explanations and independent work',
+        '{firstName} comes to lessons ready to focus, listening well to classmates and responding courteously to teacher guidance',
+        '{firstName} upholds steady classroom adab, keeping focus during instruction and treating everyone in the room with respect',
+      ],
+      2: [
+        '{firstName} is generally polite, though {subject} occasionally appear{s} drowsy during morning lessons or need{s} gentle reminders on focus and respectful tone',
+        '{firstName} shows good intentions in class, yet tiredness or casual side remarks sometimes interrupt {possessive} attention and classroom composure',
+        '{firstName} would benefit from steadier evening rest in the dorm so {subject} can stay alert, upright, and mindful of respectful language throughout class',
+      ],
+      1: [
+        '{firstName} has struggled to stay awake and alert during lessons at times and needs clear reminders about respectful language and classroom posture',
+        'Addressing drowsiness in class alongside more mindful, respectful communication with teachers and peers is an immediate character priority for {firstName}',
+        'Closer alignment between dorm sleep routines and classroom expectations is needed so {firstName} stays awake, attentive, and respectful every period',
+      ],
+    },
+    growthActions: [
+      'Protect consistent dorm sleep hours on school nights and sit upright with water and a notebook ready at the start of class',
+      'Pause before speaking in class or group work to keep tone, words, and posture respectful toward teachers and classmates',
+    ],
+    enrichmentActions: [
+      'Continue modeling attentive posture and courteous language during whole-class discussions and peer check-ins',
+      'Help set a calm, focused start-of-class tone at your table before instruction begins',
+    ],
+    parentTips: [
+      'Please check in warmly on {firstName}\'s evening sleep routine and remind {object} that staying alert and speaking respectfully in class reflects true adab.',
+      'Partner with us and {possessive} dorm mentor to reinforce healthy rest habits and courteous speech, and keep {firstName} in your du\'a.',
     ],
   },
   {
-    id: 'collaborative-explorer',
-    label: 'Collaborative Explorer',
-    shortTagline: 'Sharpens thinking through lab-partner dialogue and debate',
+    id: 'collaboration',
+    label: 'Lab Collaboration & Safety',
+    shortLabel: 'Lab Collaboration',
     description:
-      'Processes new chemistry concepts by talking through predictions, comparing lab data with peers, and refining shared explanations.',
-    classroomInsight: [
-      'Explaining reasoning out loud to a lab partner helps {firstName} catch subtle misconceptions early and strengthen clarity.',
-      '{firstName} brings energy to small-group inquiry, often prompting teammates to test why a reaction behaved unexpectedly.',
-      'Peer discussion serves as a sounding board where {firstName} translates first instincts into accurate scientific language.',
+      'Sharing bench duties fairly, communicating respectfully with partners, and practicing amanah with lab equipment and safety',
+    levelPhrases: {
+      4: [
+        '{firstName} is an exemplary lab partner who shares bench duties fairly, listens closely to teammates, and upholds safety and equipment amanah',
+        '{firstName} elevates small-group experiments with calm teamwork, clear communication, and meticulous care for shared glassware and cleanup',
+        'At the lab bench, {firstName} balances safety discipline with generous collaboration, ensuring every partner contributes and stays safe',
+      ],
+      3: [
+        '{firstName} collaborates smoothly with lab partners, follows safety protocols reliably, and leaves shared stations clean and orderly',
+        '{firstName} communicates respectfully during group trials and handles apparatus with steady care and responsibility',
+        '{firstName} works well in lab teams, taking shared duties seriously and respecting safety guidelines throughout experiments',
+      ],
+      2: [
+        '{firstName} works willingly with peers, though {subject} sometimes need{s} reminders to share bench duties evenly or keep safety gear and cleanup consistent',
+        '{firstName} brings energy to group labs and can strengthen teamwork by listening before acting and double-checking station cleanup',
+        '{firstName} benefits from clearer role division at the start of labs so equipment care, measurement, and cleanup stay balanced',
+      ],
+      1: [
+        '{firstName} needs closer supervision during group labs to follow safety rules consistently, share tasks fairly, and care for shared equipment',
+        'Distractions at the lab bench and uneven station cleanup have affected {firstName}\'s group work; clear partner roles and safety focus are needed',
+        'Practicing greater amanah with apparatus, goggles, and respectful partner listening is a key goal for {firstName}\'s upcoming lab sessions',
+      ],
+    },
+    growthActions: [
+      'Agree on clear bench roles (measurer, recorder, safety/cleanup lead) with lab partners in the first two minutes of bench time',
+      'Complete a full goggles, glassware, and bench-wipe check before leaving your lab station',
     ],
-  },
-  {
-    id: 'methodical-craftsperson',
-    label: 'Methodical Craftsperson',
-    shortTagline: 'Consistent, detail-focused, and steady in lab technique',
-    description:
-      'Works carefully through procedures, keeps organized data tables, and values accuracy in measurement and documentation.',
-    classroomInsight: [
-      '{firstName} brings patience and precision to lab protocols, recording clean measurements that support reliable conclusions.',
-      'Careful pacing and organized notes allow {firstName} to build steady mastery without rushing past foundational details.',
-      'Structured checklists and clear lab procedures let {firstName} produce thorough, dependable work.',
-    ],
-  },
-  {
-    id: 'curious-theorist',
-    label: 'Curious Theorist',
-    shortTagline: 'Asks deep "why" questions beyond the textbook rules',
-    description:
-      'Drawn to underlying mechanisms, periodic exceptions, and how atomic principles explain everyday materials and energy.',
-    classroomInsight: [
-      '{firstName} is energized by understanding why chemical rules work, not just applying a formula by rote.',
-      'Connecting classroom topics to real-world materials or reaction mechanisms keeps {firstName} intellectually invested.',
-      '{firstName} asks thoughtful "what if" questions that push beyond surface memorization toward deeper chemical reasoning.',
-    ],
-  },
-];
-
-export const STRENGTH_DISPOSITIONS: DispositionOption[] = [
-  {
-    id: 'lab-curiosity',
-    label: 'Lab Curiosity',
-    phrases: [
-      'brings genuine curiosity and wonder to the lab bench, asking thoughtful questions about what reactions reveal at the particle level',
-      'approaches experiments with an observant eye and authentic curiosity about why chemical changes unfold the way they do',
-      'shows strong scientific curiosity during investigations, looking beyond the procedure to understand the underlying behavior',
-    ],
-  },
-  {
-    id: 'collaborative-leadership',
-    label: 'Adab & Teamwork',
-    phrases: [
-      'models warm adab with lab partners, sharing apparatus duties fairly and keeping group discussions respectful and focused',
-      'contributes positively in small-group work, listening attentively to peers and helping align shared observations',
-      'sets a welcoming, cooperative tone at the lab station so every classmate feels included in collecting data',
-    ],
-  },
-  {
-    id: 'analytical-persistence',
-    label: 'Ikhtiar & Resilience',
-    phrases: [
-      'shows steady ikhtiar through multi-step chemistry problems instead of giving up when a first setup feels unfamiliar',
-      'sticks patiently with challenging calculations, testing another pathway when an initial approach stalls',
-      'handles tricky practice sets with calm resilience, treating mistakes as clues to refine {possessive} setup',
-    ],
-  },
-  {
-    id: 'safety-precision',
-    label: 'Amanah in Lab Craft',
-    phrases: [
-      'practices strong amanah with shared lab equipment, modeling careful safety and clean measurement habits',
-      'takes pride in trustworthy bench technique, keeping stations orderly and measurements honest and consistent',
-      'treats safety protocols and calibration with care, producing dependable experimental data for analysis',
-    ],
-  },
-  {
-    id: 'conceptual-connectors',
-    label: 'Big-Picture Thinking',
-    phrases: [
-      'connects new units smoothly to earlier concepts, spotting how atomic structure shapes later bonding and reactivity',
-      'frequently bridges ideas across chapters, linking microscopic particle forces to observable lab behavior',
-      'sees chemistry as a connected story rather than isolated facts, strengthening long-term retention',
-    ],
-  },
-  {
-    id: 'prepared-organized',
-    label: 'Boarding Readiness',
-    phrases: [
-      'arrives ready for morning chemistry with pre-lab thinking done and dorm-packed notes neatly structured',
-      'maintains well-organized notebooks and lab logs that make evening dorm review straightforward',
-      'manages the rhythm between dorm routines and classroom readiness reliably across units',
-    ],
-  },
-  {
-    id: 'scientific-communication',
-    label: 'Clear Scientific Voice',
-    phrases: [
-      'explains chemical claims clearly using specific evidence from lab measurements rather than vague guesses',
-      'writes concise, well-reasoned lab conclusions that tie experimental data directly to chemical principles',
-      'articulates reasoning clearly and politely in class discussions, helping peers follow complex models',
-    ],
-  },
-  {
-    id: 'receptive-feedback',
-    label: 'Humility & Feedback',
-    phrases: [
-      'receives feedback with humility, revisiting missed concepts promptly and applying corrections on subsequent tasks',
-      'uses teacher check-ins and practice feedback effectively to close small gaps before assessments',
-      'welcomes coaching during class time and actively adjusts {possessive} strategy based on guidance',
-    ],
-  },
-  {
-    id: 'quantitative-care',
-    label: 'Unit & Ratio Discipline',
-    phrases: [
-      'tracks units and significant figures carefully, reducing avoidable arithmetic slips in stoichiometry and calorimetry',
-      'demonstrates disciplined attention to dimensional analysis, labeling every conversion step clearly',
-      'checks whether calculated answers make physical sense before moving on to the next question',
-    ],
-  },
-  {
-    id: 'active-engagement',
-    label: 'Engaged Participation',
-    phrases: [
-      'contributes actively during class demonstrations, offering predictions and testing hypotheses thoughtfully',
-      'stays mentally present throughout lessons, engaging willingly with warm-up questions and whiteboard work',
-      'brings consistent focus to daily classroom activities and encourages thoughtful dialogue around the room',
-    ],
-  },
-  {
-    id: 'independent-drive',
-    label: 'Self-Directed Focus',
-    phrases: [
-      'uses independent study time purposefully, pacing work well without needing constant reminders',
-      'takes ownership of {possessive} learning pace, seeking targeted clarification whenever a concept feels fuzzy',
-      'demonstrates mature self-direction during solo problem-solving and dorm pre-lab preparation',
-    ],
-  },
-  {
-    id: 'visual-modeling',
-    label: 'Model-Based Reasoning',
-    phrases: [
-      'uses sketches and particle diagrams skillfully to unpack unseen molecular interactions',
-      'translates word problems into clear visual diagrams before attempting equations or explanations',
-      'reasons fluently with molecular structures and energy diagrams to justify chemical predictions',
-    ],
-  },
-];
-
-export const GROWTH_DISPOSITIONS: GrowthDispositionOption[] = [
-  {
-    id: 'show-work-steps',
-    label: 'Showing Multi-Step Reasoning',
-    phrases: [
-      'writing out intermediate unit conversions and reasoning steps more consistently, rather than relying on mental shortcuts',
-      'documenting each step of multi-part problems on paper so {subject} can spot where a ratio or sign shifted',
-      'slowing down slightly on calculations to lay out full dimensional setups before reaching for a calculator',
-    ],
-    suggestedActions: [
-      'Write unit labels on every step of stoichiometry and thermochemistry setups during class and dorm evening study',
-      'Circle the target unit at the start of every multi-step chemistry problem before computing',
+    enrichmentActions: [
+      'Mentor lab partners on clean measurement habits and verify shared station safety before starting reactions',
+      'Assist with checking shared glassware and lab station readiness at the end of lab periods',
     ],
     parentTips: [
-      'During your weekend call, praise {firstName}\'s careful effort and ask how {possessive} problem-solving habits are going in class.',
-      'Send a quick encouraging note reminding {firstName} that neat step-by-step work protects accuracy just as much as speed, and keep {object} in your du\'a.',
+      'Ask {firstName} on weekend calls how teamwork at the lab bench is going and affirm the value of amanah with shared spaces and safety.',
+      'Encourage {firstName} to be a reliable, considerate teammate in both lab groups and dorm life, and keep supporting {object} with your du\'a.',
     ],
-  },
-  {
-    id: 'scientific-precision',
-    label: 'Precision in Explanations',
-    phrases: [
-      'using exact chemistry vocabulary (such as intermolecular forces vs. covalent bonds) when justifying written conclusions',
-      'sharpening written explanations so claims distinguish clearly between atomic-level causes and observable results',
-      'moving from general intuition toward precise scientific phrasing in short-answer responses',
-    ],
-    suggestedActions: [
-      'Include one particle-level "because" statement in every written lab conclusion',
-      'Spend 10 minutes during evening dorm study reviewing key unit vocabulary cards with a classmate',
-    ],
-    parentTips: [
-      'On weekend calls or holiday visits, invite {firstName} to explain one lab phenomenon they enjoyed in simple words.',
-      'Affirm {firstName}\'s growing scientific voice and continue partnering with us through encouragement and du\'a.',
-    ],
-  },
-  {
-    id: 'lab-pacing',
-    label: 'Lab Pacing & Time Management',
-    phrases: [
-      'budgeting lab bench time evenly so cleanup and initial data analysis finish cleanly before the bell',
-      'starting lab setups promptly after pre-lab briefings to leave breathing room for repeat trials',
-      'balancing thorough measurements with brisk setup transitions during timed experiments',
-    ],
-    suggestedActions: [
-      'Preview the lab procedure during evening dorm study and highlight the two longest steps before lab day',
-      'Assign station roles with lab partners in the first two minutes of bench time',
-    ],
-    parentTips: [
-      'Remind {firstName} during weekend calls to preview upcoming lab days the evening before in the dorm so mornings feel unhurried.',
-      'Celebrate steady time-management growth and feel free to check in with me or {possessive} dorm mentor anytime.',
-    ],
-  },
-  {
-    id: 'early-questions',
-    label: 'Asking Questions Early',
-    phrases: [
-      'raising questions during class or dorm study as soon as a concept feels unclear, rather than waiting until quiz review',
-      'advocating early for brief check-ins when a new topic introduces unfamiliar math or abstract models',
-      'speaking up earlier in small-group or whole-class moments when a step does not yet make sense',
-    ],
-    suggestedActions: [
-      'Mark one question with a star during evening dorm study to ask during the next chemistry class check-in',
-      'Form a short 15-minute peer check-in or visit the teacher desk whenever a new unit introduces new equations',
-    ],
-    parentTips: [
-      'Normalize asking specific questions on weekend calls: encourage {firstName} to ask teachers early rather than carrying confusion alone.',
-      'Reassure {firstName} that seeking help early is a strength of a thoughtful learner, and keep supporting {object} with warm encouragement and du\'a.',
-    ],
-  },
-  {
-    id: 'error-analysis',
-    label: 'Connecting Data to Error Sources',
-    phrases: [
-      'digging deeper into why experimental yields differ from theoretical predictions instead of stopping at "human error"',
-      'linking specific lab observations (like incomplete drying or heat loss) directly to the direction of measurement error',
-      'strengthening post-lab reflection by tracing how one procedural step affects the final calculated value',
-    ],
-    suggestedActions: [
-      'Replace generic "human error" notes with one concrete physical cause and whether it pushed results high or low',
-      'Compare data trends with a neighboring lab group before finalizing post-lab analysis',
-    ],
-    parentTips: [
-      'During weekend calls or breaks, ask {firstName} what surprised {object} most in recent lab experiments and why results varied.',
-      'Affirm {firstName}\'s curiosity when experiments do not go as planned, reminding {object} that real science learns from unexpected data.',
-    ],
-  },
-  {
-    id: 'consistent-review',
-    label: 'Spaced Dorm Review Habits',
-    phrases: [
-      'revisiting cumulative concepts in short evening study blocks rather than cramming right before unit assessments',
-      'keeping earlier units warm (especially mole concepts and bonding) as new chapters build on top of them',
-      'building a steady rhythm of 15-minute spaced dorm practice so foundational skills stay automatic',
-    ],
-    suggestedActions: [
-      'Schedule two 15-minute mixed review blocks during weekly dorm evening study covering prior unit essentials',
-      'Create a one-page visual summary sheet at the close of each chemistry unit',
-    ],
-    parentTips: [
-      'Ask on your weekend call which two evenings in the dorm worked best for short chemistry review, and encourage consistency over late-night cramming.',
-      'Keep encouraging steady daily ikhtiar and stay connected with us or {possessive} dorm mentor if exam weeks feel heavy.',
-    ],
-  },
-  {
-    id: 'math-confidence',
-    label: 'Confidence in Quantitative Setups',
-    phrases: [
-      'trusting {possessive} own conceptual intuition when translating chemistry word problems into algebraic setups',
-      'building fluency with ratios, scientific notation, and algebraic rearrangement so math feels like a helpful tool',
-      'practicing low-stakes quantitative warm-ups to build speed and assurance alongside strong conceptual instincts',
-    ],
-    suggestedActions: [
-      'Write known values and the target quantity at the top of every quantitative problem before choosing an equation',
-      'Work through three comparison examples with a dorm study partner each week for ratio-heavy units',
-    ],
-    parentTips: [
-      'Reinforce during weekend calls that chemistry math grows through steady practice and pattern recognition, not speed alone.',
-      'Your calm affirmation and du\'a go a long way in helping {firstName} approach quantitative units with confidence.',
-    ],
-  },
-  {
-    id: 'focus-transitions',
-    label: 'Sustained Focus During Practice',
-    phrases: [
-      'maintaining steady focus during independent seatwork transitions after lively lab or group discussions',
-      'channeling strong curiosity into quiet, individual problem-solving stretches without losing momentum',
-      'completing solo check-for-understanding problems thoroughly before moving to peer conversation',
-    ],
-    suggestedActions: [
-      'Use a quiet 8-minute focus stretch on solo practice problems before comparing answers with a classmate',
-      'Keep only the current worksheet and periodic table on the desk during independent work',
-    ],
-    parentTips: [
-      'Affirm {firstName}\'s efforts to stay balanced between social dorm life and quiet focus blocks during evening study.',
-      'On holiday visits or calls, ask what helps {firstName} settle into focused study best, and continue partnering with us in du\'a.',
-    ],
-  },
-];
-
-export const SPECTRUM_AXES = [
-  {
-    key: 'handsOnVsTheoretical' as const,
-    leftLabel: 'Hands-On Lab',
-    rightLabel: 'Theoretical',
-  },
-  {
-    key: 'conceptualVsQuantitative' as const,
-    leftLabel: 'Conceptual',
-    rightLabel: 'Quantitative',
-  },
-  {
-    key: 'independentVsCollaborative' as const,
-    leftLabel: 'Independent',
-    rightLabel: 'Collaborative',
-  },
-  {
-    key: 'methodicalVsExploratory' as const,
-    leftLabel: 'Methodical',
-    rightLabel: 'Exploratory',
   },
 ];
 
@@ -421,27 +341,24 @@ export const SAMPLE_STUDENTS: StudentProfile[] = [
     id: 'sample-1',
     firstName: 'Aisyah',
     lastName: 'Rahmadani',
+    gradeLevel: '10',
     period: '10A',
     pronouns: 'she/her',
     unitMastery: {
-      at: 4,
-      bd: 4,
-      st: 3,
-      th: 3,
-      so: 4,
-      lb: 4,
+      'g10-sm': 4,
+      'g10-ae': 4,
+      'g10-en': 4,
+      'g10-ed': 3,
     },
-    archetypeId: 'hands-on-investigator',
-    spectrum: {
-      handsOnVsTheoretical: 2,
-      conceptualVsQuantitative: 3,
-      independentVsCollaborative: 4,
-      methodicalVsExploratory: 4,
+    learningCharacter: {
+      curiosity: 4,
+      discipline: 4,
+      conduct: 4,
+      collaboration: 4,
     },
-    strengthIds: ['lab-curiosity', 'collaborative-leadership', 'conceptual-connectors'],
-    growthId: 'error-analysis',
     variantSeed: 0,
-    teacherNotes: 'Led calorimetry setup smoothly; ask parents about science olympiad interest.',
+    teacherNotes:
+      'Led electrolysis setup smoothly; ask parents about science olympiad interest.',
     followUps: [
       { id: 'fu-1', text: 'Share Chemistry Olympiad enrichment sheet', done: false },
     ],
@@ -453,29 +370,30 @@ export const SAMPLE_STUDENTS: StudentProfile[] = [
     id: 'sample-2',
     firstName: 'Rafi',
     lastName: 'Pratama',
+    gradeLevel: '10',
     period: '10A',
     pronouns: 'he/him',
     unitMastery: {
-      at: 3,
-      bd: 2,
-      st: 4,
-      th: 3,
-      so: 2,
-      lb: 3,
+      'g10-sm': 4,
+      'g10-ae': 3,
+      'g10-en': 2,
+      'g10-ed': 3,
     },
-    archetypeId: 'analytical-solver',
-    spectrum: {
-      handsOnVsTheoretical: 4,
-      conceptualVsQuantitative: 5,
-      independentVsCollaborative: 2,
-      methodicalVsExploratory: 1,
+    learningCharacter: {
+      curiosity: 3,
+      discipline: 4,
+      conduct: 3,
+      collaboration: 2,
     },
-    strengthIds: ['quantitative-care', 'analytical-persistence', 'independent-drive'],
-    growthId: 'scientific-precision',
     variantSeed: 0,
-    teacherNotes: 'Very fast with mole conversions; remind about explaining intermolecular forces conceptually.',
+    teacherNotes:
+      'Very fast with mole conversions; remind about listening to lab partners before rushing ahead.',
     followUps: [
-      { id: 'fu-2', text: 'Share molecular polarity visual guide before next quiz', done: true },
+      {
+        id: 'fu-2',
+        text: 'Share salt preparation visual guide before next quiz',
+        done: true,
+      },
     ],
     conferenceCompleted: true,
     isSample: true,
@@ -485,27 +403,24 @@ export const SAMPLE_STUDENTS: StudentProfile[] = [
     id: 'sample-3',
     firstName: 'Nabila',
     lastName: 'Putri',
+    gradeLevel: '10',
     period: '10B',
     pronouns: 'she/her',
     unitMastery: {
-      at: 3,
-      bd: 4,
-      st: 2,
-      th: 2,
-      so: 3,
-      lb: 4,
+      'g10-sm': 4,
+      'g10-ae': 3,
+      'g10-en': 4,
+      'g10-ed': 2,
     },
-    archetypeId: 'visual-synthesizer',
-    spectrum: {
-      handsOnVsTheoretical: 2,
-      conceptualVsQuantitative: 1,
-      independentVsCollaborative: 3,
-      methodicalVsExploratory: 4,
+    learningCharacter: {
+      curiosity: 4,
+      discipline: 3,
+      conduct: 4,
+      collaboration: 3,
     },
-    strengthIds: ['visual-modeling', 'scientific-communication', 'lab-curiosity'],
-    growthId: 'math-confidence',
     variantSeed: 0,
-    teacherNotes: 'Fantastic Lewis structure diagrams. Benefits from step-by-step stoichiometry scaffolds.',
+    teacherNotes:
+      'Thoughtful questions during bonding labs. Benefits from step-by-step stoichiometry scaffolds.',
     followUps: [],
     conferenceCompleted: false,
     isSample: true,
@@ -515,29 +430,29 @@ export const SAMPLE_STUDENTS: StudentProfile[] = [
     id: 'sample-4',
     firstName: 'Farhan',
     lastName: 'Hakim',
-    period: '10B',
+    gradeLevel: '11',
+    period: '11B',
     pronouns: 'he/him',
     unitMastery: {
-      at: 2,
-      bd: 3,
-      st: 2,
-      th: 2,
-      so: 2,
-      lb: 3,
+      'g11-st': 2,
+      'g11-el': 2,
+      'g11-rx': 3,
     },
-    archetypeId: 'collaborative-explorer',
-    spectrum: {
-      handsOnVsTheoretical: 1,
-      conceptualVsQuantitative: 2,
-      independentVsCollaborative: 5,
-      methodicalVsExploratory: 3,
+    learningCharacter: {
+      curiosity: 3,
+      discipline: 1,
+      conduct: 2,
+      collaboration: 3,
     },
-    strengthIds: ['active-engagement', 'receptive-feedback', 'collaborative-leadership'],
-    growthId: 'consistent-review',
     variantSeed: 0,
-    teacherNotes: 'Thrives during group lab trials; needs short weekly dorm review routine for quizzes.',
+    teacherNotes:
+      'Engages well in AS practicals, but missed two problem sets and looked sleepy in Tuesday morning class.',
     followUps: [
-      { id: 'fu-3', text: 'Check in next week on unit summary card', done: false },
+      {
+        id: 'fu-3',
+        text: 'Check in with dorm mentor on evening sleep and homework tracker',
+        done: false,
+      },
     ],
     conferenceCompleted: false,
     isSample: true,
@@ -547,27 +462,23 @@ export const SAMPLE_STUDENTS: StudentProfile[] = [
     id: 'sample-5',
     firstName: 'Zahra',
     lastName: 'Azzahra',
+    gradeLevel: '11',
     period: '11A',
     pronouns: 'she/her',
     unitMastery: {
-      at: 4,
-      bd: 3,
-      st: 3,
-      th: 4,
-      so: 3,
-      lb: 4,
+      'g11-st': 3,
+      'g11-el': 4,
+      'g11-rx': 3,
     },
-    archetypeId: 'methodical-craftsperson',
-    spectrum: {
-      handsOnVsTheoretical: 2,
-      conceptualVsQuantitative: 3,
-      independentVsCollaborative: 2,
-      methodicalVsExploratory: 1,
+    learningCharacter: {
+      curiosity: 2,
+      discipline: 4,
+      conduct: 4,
+      collaboration: 3,
     },
-    strengthIds: ['safety-precision', 'prepared-organized', 'receptive-feedback'],
-    growthId: 'early-questions',
     variantSeed: 0,
-    teacherNotes: 'Quietly thorough lab work. Encourage speaking up early when equilibrium shifts feel tricky.',
+    teacherNotes:
+      'Quietly thorough and punctual. Encourage asking questions early when Kp equilibrium shifts feel tricky.',
     followUps: [],
     conferenceCompleted: false,
     isSample: true,
@@ -577,29 +488,32 @@ export const SAMPLE_STUDENTS: StudentProfile[] = [
     id: 'sample-6',
     firstName: 'Dimas',
     lastName: 'Nugroho',
-    period: '11B',
+    gradeLevel: '12',
+    period: '12A',
     pronouns: 'he/him',
     unitMastery: {
-      at: 3,
-      bd: 2,
-      st: 1,
-      th: 3,
-      so: 2,
-      lb: 3,
+      'g12-th': 3,
+      'g12-el': 2,
+      'g12-eq': 1,
+      'g12-tr': 3,
+      'g12-og': 2,
+      'g12-an': 3,
     },
-    archetypeId: 'curious-theorist',
-    spectrum: {
-      handsOnVsTheoretical: 4,
-      conceptualVsQuantitative: 2,
-      independentVsCollaborative: 4,
-      methodicalVsExploratory: 5,
+    learningCharacter: {
+      curiosity: 4,
+      discipline: 2,
+      conduct: 1,
+      collaboration: 2,
     },
-    strengthIds: ['conceptual-connectors', 'active-engagement'],
-    growthId: 'show-work-steps',
     variantSeed: 0,
-    teacherNotes: 'Great conceptual intuition in thermodynamics; skips written unit conversions in stoichiometry.',
+    teacherNotes:
+      'Curious about A2 spectroscopy, but put head down twice this week and needs reminders on respectful tone in group work.',
     followUps: [
-      { id: 'fu-4', text: 'Model 3-line conversion layout with student', done: false },
+      {
+        id: 'fu-4',
+        text: 'Align dorm lights-out check-in and seat near front of room',
+        done: false,
+      },
     ],
     conferenceCompleted: false,
     isSample: true,

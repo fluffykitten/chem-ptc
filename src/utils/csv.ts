@@ -1,11 +1,8 @@
+import { inferGradeLevel } from '../data/presets';
 import {
-  GROWTH_DISPOSITIONS,
-  LEARNER_ARCHETYPES,
-  STRENGTH_DISPOSITIONS,
-} from '../data/presets';
-import {
-  ArchetypeId,
   ChemistryUnit,
+  GradeLevel,
+  HabitLevel,
   MasteryLevel,
   Pronouns,
   StudentProfile,
@@ -82,37 +79,37 @@ function triggerFileDownload(filename: string, content: string, mimeType: string
   URL.revokeObjectURL(url);
 }
 
-export function downloadCsvTemplate(units: ChemistryUnit[]): void {
+export function downloadCsvTemplate(
+  units: ChemistryUnit[],
+  gradeLevel: GradeLevel = '10'
+): void {
+  const gradeUnits = units.filter((u) => u.gradeLevel === gradeLevel);
   const baseHeaders = [
     'FirstName',
     'LastName',
+    'Grade',
     'Class',
     'Pronouns',
-    'Archetype',
-    'Strengths',
-    'GrowthArea',
-    'HandsOn_Theoretical',
-    'Conceptual_Quantitative',
-    'Independent_Collaborative',
-    'Methodical_Exploratory',
+    'Curiosity_Inquiry',
+    'Assignment_Discipline',
+    'Classroom_Conduct',
+    'Lab_Collaboration',
   ];
 
-  const unitHeaders = units.map((u) => u.symbol);
+  const unitHeaders = gradeUnits.map((u) => u.symbol);
   const headers = [...baseHeaders, ...unitHeaders];
 
   const sampleRow = [
     'Tariq',
     'Firdaus',
-    '10A',
+    gradeLevel,
+    `${gradeLevel}A`,
     'he/him',
-    'hands-on-investigator',
-    'lab-curiosity;collaborative-leadership;conceptual-connectors',
-    'show-work-steps',
-    '2',
-    '3',
     '4',
     '3',
-    ...units.map((_, idx) => (idx % 2 === 0 ? '3' : '4')),
+    '3',
+    '4',
+    ...gradeUnits.map((_, idx) => (idx % 2 === 0 ? '3' : '4')),
   ];
 
   const csvContent = [
@@ -120,7 +117,11 @@ export function downloadCsvTemplate(units: ChemistryUnit[]): void {
     sampleRow.map(escapeCsvCell).join(','),
   ].join('\r\n');
 
-  triggerFileDownload('chemptc-template.csv', csvContent, 'text/csv;charset=utf-8;');
+  triggerFileDownload(
+    `chemptc-grade-${gradeLevel}-template.csv`,
+    csvContent,
+    'text/csv;charset=utf-8;'
+  );
 }
 
 export function exportStudentsCsv(
@@ -130,16 +131,14 @@ export function exportStudentsCsv(
   const headers = [
     'FirstName',
     'LastName',
+    'Grade',
     'Class',
     'Pronouns',
-    'Archetype',
-    'Strengths',
-    'GrowthArea',
-    'HandsOn_Theoretical',
-    'Conceptual_Quantitative',
-    'Independent_Collaborative',
-    'Methodical_Exploratory',
-    ...units.map((u) => u.symbol),
+    'Curiosity_Inquiry',
+    'Assignment_Discipline',
+    'Classroom_Conduct',
+    'Lab_Collaboration',
+    ...units.map((u) => `G${u.gradeLevel}_${u.symbol}`),
     'Completed',
     'TeacherNotes',
   ];
@@ -148,16 +147,18 @@ export function exportStudentsCsv(
     const row = [
       student.firstName,
       student.lastName,
+      student.gradeLevel,
       student.period,
       student.pronouns,
-      student.archetypeId,
-      student.strengthIds.join(';'),
-      student.growthId,
-      student.spectrum.handsOnVsTheoretical,
-      student.spectrum.conceptualVsQuantitative,
-      student.spectrum.independentVsCollaborative,
-      student.spectrum.methodicalVsExploratory,
-      ...units.map((u) => student.unitMastery[u.id] ?? 2),
+      student.learningCharacter.curiosity,
+      student.learningCharacter.discipline,
+      student.learningCharacter.conduct,
+      student.learningCharacter.collaboration,
+      ...units.map((u) =>
+        u.gradeLevel === student.gradeLevel
+          ? student.unitMastery[u.id] ?? 2
+          : ''
+      ),
       student.conferenceCompleted ? 'Yes' : 'No',
       student.teacherNotes,
     ];
@@ -174,7 +175,7 @@ export function exportJsonBackup(
 ): void {
   const payload = {
     exportedAt: new Date().toISOString(),
-    version: 1,
+    version: 3,
     units,
     students,
   };
@@ -185,12 +186,6 @@ export function exportJsonBackup(
   );
 }
 
-function clampScale(raw: string | undefined, min: number, max: number, fallback: number): number {
-  const parsed = Number(raw);
-  if (!Number.isFinite(parsed)) return fallback;
-  return Math.max(min, Math.min(max, Math.round(parsed)));
-}
-
 function normalizePronouns(raw: string | undefined): Pronouns {
   const val = (raw ?? '').toLowerCase().trim();
   if (val.startsWith('she')) return 'she/her';
@@ -198,44 +193,25 @@ function normalizePronouns(raw: string | undefined): Pronouns {
   return 'they/them';
 }
 
-function normalizeArchetype(raw: string | undefined): ArchetypeId {
-  const val = (raw ?? '').toLowerCase().trim();
-  const byId = LEARNER_ARCHETYPES.find((a) => a.id === val);
-  if (byId) return byId.id;
-  const byLabel = LEARNER_ARCHETYPES.find(
-    (a) => a.label.toLowerCase() === val || a.label.toLowerCase().includes(val)
-  );
-  if (byLabel && val.length > 0) return byLabel.id;
-  return 'hands-on-investigator';
+function normalizeGrade(raw: string | undefined, period: string): GradeLevel {
+  const val = (raw ?? '').trim();
+  if (val.includes('12')) return '12';
+  if (val.includes('11')) return '11';
+  if (val.includes('10')) return '10';
+  return inferGradeLevel(period);
 }
 
-function normalizeStrengths(raw: string | undefined): string[] {
-  if (!raw) return ['lab-curiosity', 'collaborative-leadership'];
-  const parts = raw
-    .split(/[;|,]/)
-    .map((p) => p.trim().toLowerCase())
-    .filter(Boolean);
-
-  const mapped: string[] = [];
-  for (const part of parts) {
-    const match = STRENGTH_DISPOSITIONS.find(
-      (s) => s.id === part || s.label.toLowerCase() === part
-    );
-    if (match && !mapped.includes(match.id)) {
-      mapped.push(match.id);
-    }
+function normalizeHabitLevel(raw: string | undefined): HabitLevel {
+  const val = (raw ?? '').toLowerCase().trim();
+  if (val === '1' || val === 'needs support' || val === 'needssupport') return 1;
+  if (val === '2' || val === 'developing') return 2;
+  if (val === '3' || val === 'consistent') return 3;
+  if (val === '4' || val === 'exemplary') return 4;
+  const num = Number(val);
+  if (Number.isFinite(num)) {
+    return Math.max(1, Math.min(4, Math.round(num))) as HabitLevel;
   }
-  return mapped.length > 0
-    ? mapped.slice(0, 3)
-    : ['lab-curiosity', 'collaborative-leadership'];
-}
-
-function normalizeGrowth(raw: string | undefined): string {
-  const val = (raw ?? '').toLowerCase().trim();
-  const match = GROWTH_DISPOSITIONS.find(
-    (g) => g.id === val || g.label.toLowerCase() === val
-  );
-  return match ? match.id : 'show-work-steps';
+  return 3;
 }
 
 function normalizeMastery(raw: string | undefined): MasteryLevel {
@@ -277,15 +253,34 @@ export function parseStudentsCsv(
   const firstIdx = findCol('firstname', 'first', 'givenname');
   const lastIdx = findCol('lastname', 'last', 'surname');
   const fullNameIdx = findCol('name', 'student', 'studentname');
+  const gradeIdx = findCol('grade', 'gradelevel', 'track', 'level');
   const periodIdx = findCol('class', 'period', 'classperiod', 'section');
   const pronounsIdx = findCol('pronouns', 'pronoun');
-  const archetypeIdx = findCol('archetype', 'learnerarchetype');
-  const strengthsIdx = findCol('strengths', 'strength', 'dispositions');
-  const growthIdx = findCol('growtharea', 'growth', 'growthdisposition');
-  const hoIdx = findCol('handsonvstheoretical', 'handsontheoretical');
-  const cqIdx = findCol('conceptualvsquantitative', 'conceptualquantitative');
-  const icIdx = findCol('independentvscollaborative', 'independentcollaborative');
-  const meIdx = findCol('methodicalvsexploratory', 'methodicalexploratory');
+  const curiosityIdx = findCol(
+    'curiosityinquiry',
+    'scientificcuriosityinquiry',
+    'scientificcuriosity',
+    'inquisitiveness',
+    'curiosity'
+  );
+  const disciplineIdx = findCol(
+    'assignmentdiscipline',
+    'assignmentdeadlinediscipline',
+    'deadlinediscipline',
+    'discipline'
+  );
+  const conductIdx = findCol(
+    'classroomconduct',
+    'classroomconductadab',
+    'learningattitude',
+    'conduct',
+    'adab'
+  );
+  const collaborationIdx = findCol(
+    'labcollaboration',
+    'labcollaborationsafety',
+    'collaboration'
+  );
   const notesIdx = findCol('teachernotes', 'notes');
   const doneIdx = findCol('completed', 'conferencecompleted');
 
@@ -299,15 +294,30 @@ export function parseStudentsCsv(
     };
   }
 
-  const unitColumnMap = units.map((unit) => {
+  const unitColumnsByGrade: Record<
+    GradeLevel,
+    { unit: ChemistryUnit; colIdx: number }[]
+  > = {
+    '10': [],
+    '11': [],
+    '12': [],
+  };
+
+  for (const unit of units) {
+    const gradePrefix = `g${unit.gradeLevel}`;
     const symKey = unit.symbol.toLowerCase().replace(/[^a-z0-9]/g, '');
     const nameKey = unit.name.toLowerCase().replace(/[^a-z0-9]/g, '');
     const idKey = unit.id.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const prefixedSymKey = `${gradePrefix}${symKey}`;
     const colIdx = headers.findIndex(
-      (h) => h === symKey || h === nameKey || h === idKey
+      (h) =>
+        h === prefixedSymKey ||
+        h === idKey ||
+        h === symKey ||
+        h === nameKey
     );
-    return { unit, colIdx };
-  });
+    unitColumnsByGrade[unit.gradeLevel].push({ unit, colIdx });
+  }
 
   const warnings: string[] = [];
   const students: StudentProfile[] = [];
@@ -328,11 +338,17 @@ export function parseStudentsCsv(
       continue;
     }
 
-    const period = (periodIdx >= 0 ? row[periodIdx] : '') || '10A';
+    const rawPeriod = periodIdx >= 0 ? row[periodIdx] ?? '' : '';
+    const gradeLevel = normalizeGrade(
+      gradeIdx >= 0 ? row[gradeIdx] : undefined,
+      rawPeriod || '10A'
+    );
+    const period = rawPeriod || `${gradeLevel}A`;
+
     const unitMastery: Record<string, MasteryLevel> = {};
-    for (const { unit, colIdx } of unitColumnMap) {
-      unitMastery[unit.id] =
-        colIdx >= 0 ? normalizeMastery(row[colIdx]) : 2;
+    for (const { unit, colIdx } of unitColumnsByGrade[gradeLevel]) {
+      const cell = colIdx >= 0 ? row[colIdx] : undefined;
+      unitMastery[unit.id] = cell ? normalizeMastery(cell) : 2;
     }
 
     const completedRaw = doneIdx >= 0 ? (row[doneIdx] ?? '').toLowerCase() : '';
@@ -343,42 +359,24 @@ export function parseStudentsCsv(
       id: `stu-${Date.now()}-${r}-${Math.random().toString(36).slice(2, 6)}`,
       firstName,
       lastName: lastName || '',
+      gradeLevel,
       period,
       pronouns: normalizePronouns(pronounsIdx >= 0 ? row[pronounsIdx] : undefined),
       unitMastery,
-      archetypeId: normalizeArchetype(
-        archetypeIdx >= 0 ? row[archetypeIdx] : undefined
-      ),
-      spectrum: {
-        handsOnVsTheoretical: clampScale(
-          hoIdx >= 0 ? row[hoIdx] : undefined,
-          1,
-          5,
-          3
+      learningCharacter: {
+        curiosity: normalizeHabitLevel(
+          curiosityIdx >= 0 ? row[curiosityIdx] : undefined
         ),
-        conceptualVsQuantitative: clampScale(
-          cqIdx >= 0 ? row[cqIdx] : undefined,
-          1,
-          5,
-          3
+        discipline: normalizeHabitLevel(
+          disciplineIdx >= 0 ? row[disciplineIdx] : undefined
         ),
-        independentVsCollaborative: clampScale(
-          icIdx >= 0 ? row[icIdx] : undefined,
-          1,
-          5,
-          3
+        conduct: normalizeHabitLevel(
+          conductIdx >= 0 ? row[conductIdx] : undefined
         ),
-        methodicalVsExploratory: clampScale(
-          meIdx >= 0 ? row[meIdx] : undefined,
-          1,
-          5,
-          3
+        collaboration: normalizeHabitLevel(
+          collaborationIdx >= 0 ? row[collaborationIdx] : undefined
         ),
       },
-      strengthIds: normalizeStrengths(
-        strengthsIdx >= 0 ? row[strengthsIdx] : undefined
-      ),
-      growthId: normalizeGrowth(growthIdx >= 0 ? row[growthIdx] : undefined),
       variantSeed: r,
       teacherNotes: notesIdx >= 0 ? row[notesIdx] ?? '' : '',
       followUps: [],

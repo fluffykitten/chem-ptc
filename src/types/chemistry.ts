@@ -1,32 +1,26 @@
 export type MasteryLevel = 1 | 2 | 3 | 4;
 
-export type Pronouns = 'she/her' | 'he/him' | 'they/them';
+export type GradeLevel = '10' | '11' | '12';
 
-export type ArchetypeId =
-  | 'hands-on-investigator'
-  | 'analytical-solver'
-  | 'visual-synthesizer'
-  | 'collaborative-explorer'
-  | 'methodical-craftsperson'
-  | 'curious-theorist';
+export type HabitLevel = 1 | 2 | 3 | 4;
+
+export type HabitCriterionId =
+  | 'curiosity'
+  | 'discipline'
+  | 'conduct'
+  | 'collaboration';
+
+export type LearningCharacterRatings = Record<HabitCriterionId, HabitLevel>;
+
+export type Pronouns = 'she/her' | 'he/him' | 'they/them';
 
 export interface ChemistryUnit {
   id: string;
+  gradeLevel: GradeLevel;
   atomicNumber: number;
   symbol: string;
   name: string;
   focusArea: string;
-}
-
-export interface LearningSpectrum {
-  /** 1 = Hands-On Lab, 5 = Theoretical */
-  handsOnVsTheoretical: number;
-  /** 1 = Conceptual, 5 = Quantitative */
-  conceptualVsQuantitative: number;
-  /** 1 = Independent, 5 = Collaborative */
-  independentVsCollaborative: number;
-  /** 1 = Methodical, 5 = Exploratory */
-  methodicalVsExploratory: number;
 }
 
 export interface FollowUpItem {
@@ -37,8 +31,7 @@ export interface FollowUpItem {
 
 export interface CustomNarrativeOverrides {
   academicSummary?: string;
-  learningSummary?: string;
-  characterNarrative?: string;
+  learningCharacterSummary?: string;
   studentActions?: string[];
   parentTip?: string;
 }
@@ -47,16 +40,13 @@ export interface StudentProfile {
   id: string;
   firstName: string;
   lastName: string;
+  gradeLevel: GradeLevel;
   period: string;
   pronouns: Pronouns;
   /** Unit ID -> 1 (Emerging) .. 4 (Exemplary) */
   unitMastery: Record<string, MasteryLevel>;
-  archetypeId: ArchetypeId;
-  spectrum: LearningSpectrum;
-  /** 2 to 3 strength disposition IDs */
-  strengthIds: string[];
-  /** 1 growth disposition ID */
-  growthId: string;
+  /** Learning & Character criterion ID -> 1 (Needs Support) .. 4 (Exemplary) */
+  learningCharacter: LearningCharacterRatings;
   /** Seed offset incremented when teacher shuffles narrative phrasing */
   variantSeed: number;
   customOverrides?: CustomNarrativeOverrides;
@@ -71,34 +61,20 @@ export interface GeneratedProfileCopy {
   welcomeLine: string;
   academicHeadline: string;
   academicSummary: string;
-  learningHeadline: string;
-  learningSummary: string;
-  characterHeadline: string;
-  characterNarrative: string;
+  learningCharacterHeadline: string;
+  learningCharacterSummary: string;
   studentActions: string[];
   parentTip: string;
 }
 
-export interface DispositionOption {
-  id: string;
+export interface HabitCriterionDefinition {
+  id: HabitCriterionId;
   label: string;
-  /** 3 distinct phrasing variants woven into Character & Dispositions prose */
-  phrases: [string, string, string];
-}
-
-export interface GrowthDispositionOption {
-  id: string;
-  label: string;
-  /** 3 distinct phrasing variants framed constructively */
-  phrases: [string, string, string];
-  suggestedActions: [string, string];
-  parentTips: [string, string];
-}
-
-export interface ArchetypeDefinition {
-  id: ArchetypeId;
-  label: string;
-  shortTagline: string;
+  shortLabel: string;
   description: string;
-  classroomInsight: [string, string, string];
+  /** 3 distinct phrasing variants per rating level (1..4) */
+  levelPhrases: Record<HabitLevel, [string, string, string]>;
+  growthActions: [string, string];
+  enrichmentActions: [string, string];
+  parentTips: [string, string];
 }
